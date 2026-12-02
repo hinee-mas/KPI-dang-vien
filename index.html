@@ -31,6 +31,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold)}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
 th{background:var(--head);font-size:13px}td.c{text-align:center}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.g td{background:var(--head);font-weight:700}tr.tot td{background:var(--head);font-weight:700}
+.adw{max-height:72vh;overflow:auto;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.adt{border-collapse:separate;border-spacing:0}.adt th,.adt td{border-width:0 1px 1px 0}
+.adt thead th{position:sticky;top:0;z-index:3;background:var(--head)}
+.adt th:nth-child(1),.adt tr.cl td:nth-child(1){position:sticky;left:0;min-width:28px;max-width:28px;width:28px;padding-left:2px;padding-right:2px}
+.adt th:nth-child(2),.adt tr.cl td:nth-child(2){position:sticky;left:28px;min-width:40px;max-width:40px;width:40px;padding-left:2px;padding-right:2px}
+.adt th:nth-child(3),.adt tr.cl td:nth-child(3){position:sticky;left:68px;min-width:190px;box-shadow:2px 0 0 var(--line)}
+.adt tr.cl td:nth-child(-n+3){position:sticky;z-index:2;background:var(--card)}
+.adt tr.cl[style*="background"] td:nth-child(-n+3){background:#fff8e6}
+.adt tr.cl:hover td:nth-child(-n+3){background:var(--calc)}
+.adt thead th:nth-child(-n+3){z-index:4}
 tr.cl{cursor:pointer}tr.cl:hover td{background:var(--calc)}
 .chk{display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--red)}
 .pill{display:inline-block;background:var(--head);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
@@ -96,7 +106,8 @@ nav .in{justify-content:center}
 #pf table.t th{background:#eee}#pf table.t.s th,#pf table.t.s td{font-size:10px;padding:2px 3px}#pf tr.gr td{background:#f3f3f3;font-weight:700}
 #pf table.hd{width:100%;border-collapse:collapse}#pf table.hd td{border:0;vertical-align:top;padding:2px;color:#000}
 #pf .sg{width:46%;margin:10px 0 10px auto;text-align:center}#pf .sg img{height:70px;max-width:100%}
-@media print{body.pfopen>*:not(#pf){display:none!important}#pf{position:static;background:#fff;padding:0;overflow:visible}#pf .noprint{display:none}#pf .pg{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:14mm}tr{break-inside:avoid}}
+#pf .pg.land{max-width:297mm}#pf .hint2{font-size:11px}@page land{size:A4 landscape;margin:12mm}
+@media print{.pg.land{page:land;break-before:page}body.pfopen>*:not(#pf){display:none!important}#pf{position:static;background:#fff;padding:0;overflow:visible}#pf .noprint{display:none}#pf .pg{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:14mm}tr{break-inside:avoid}}
 
 .axis{border:1px solid var(--red);border-left:8px solid var(--red);border-radius:10px;padding:12px;margin:0 0 18px;background:var(--card);box-shadow:0 3px 10px rgba(122,0,0,.12)}
 .axis header{background:var(--red);color:#fff;margin:-12px -12px 12px;padding:10px 14px;border-radius:2px 8px 0 0}
@@ -294,10 +305,13 @@ function rate(r,c,per){
 let EDT=null,db=null,U=null,uid=null,who=null,isAdmin=false,MY={periods:{}},RT={periods:{}},S,R,tm,KALL=[],RALL={},SIG=null;
 const now=new Date(),Y0=String(now.getFullYear()),Q0=String(Math.ceil((now.getMonth()+1)/3));
 const newS=(y,q)=>({v:2,ax6:1,kind:'ldql',kindMode:'auto',kd:{},year:y,quarter:q,info:{name:(who&&who.name)||'',dob:'',partyRole:'',govRole:'',unionRole:'',unit:'',org:'',place:''},a:{},an:{},na:{},mx:{},ax:{1:[],2:[],3:[],4:[],5:[],6:[]},ev:{},flags:{},dx:''});
-const newTask=()=>({tc:'',name:'',prod:'',td:'',plan:'1',coef:'1',done:'0',qa:'',ta:'',la:'',muc:'',note:'',ev:[]});
+const newTask=()=>({tc:'',name:'',prod:'',td:'',plan:'1',coef:'1',done:'0',qa:'',ta:'',la:'',muc:'',note:'',qn:'',tn:'',ln:'',ev:[]});
 const key=()=>S.year+'Q'+S.quarter;
 function pick(y,q){const had=MY.periods[y+'Q'+q],pk=S&&S.kind,pi=S&&S.info;S=had||newS(y,q);if(!had&&pk)S.kind=pk;if(!had&&pi){S.info=JSON.parse(JSON.stringify(pi));S.kindMode=(MY.periods&&S.kindMode)||'auto';}S.kind=S.kind||'ldql';S.kd=S.kd||{};S.kindMode=S.kindMode||'auto';{const wk=wantKind();if(wk!==S.kind)S.kind=wk;}mig6(S);setKind(S.kind);S.info=S.info||{};S.flags=S.flags||{};S.mx=S.mx||{};S.an=S.an||{};S.ax=S.ax||{};AX.forEach(m=>{S.ax[m[0]]=S.ax[m[0]]||[];});S.ev=S.ev||{};S.na=S.na||{};S.a=S.a||{};render();}
-function dirty(){const st=$('#st');if(st)st.textContent='Đang lưu…';clearTimeout(tm);tm=setTimeout(save,1200);upd();}
+const isSent=p=>!!p&&(p.sent>0||(p.sent===undefined&&calc(p).done));
+function dirty(){const st=$('#st');
+ if(!EDT&&S&&isSent(S)){S.sent=0;toast('Bản đã gửi vừa được chỉnh sửa → chuyển về BẢN NHÁP. Nhớ bấm “Hoàn tất & gửi” lại để quản trị thấy bản mới.',1);}
+ if(st)st.textContent='Đang lưu…';clearTimeout(tm);tm=setTimeout(save,1200);upd();}
 async function save(){
  const st=$('#st');S.updated=Date.now();if(EDT)S.updatedBy='Quản trị';MY.periods[key()]=JSON.parse(JSON.stringify(S));
  if(!db||!uid){try{localStorage.setItem('kpi_local2',JSON.stringify(MY));if(st)st.textContent='Đã lưu tạm trên thiết bị này';stamp();return true;}catch(e){if(st)st.textContent='Chưa lưu được';return false;}}
@@ -369,6 +383,7 @@ function render(){
  const ys=h('input',{type:'number',value:S.year,onchange:e=>pick(String(e.target.value||Y0),S.quarter)});
  const ks=h('select',{onchange:e=>{S.kindMode=e.target.value;if(!applyKind())render();clearTimeout(tm);tm=setTimeout(save,1200);}},h('option',{value:'auto',text:'Tự động theo chức vụ đã chọn bên dưới (khuyến nghị)'}),h('option',{value:'ldql',text:'Cán bộ lãnh đạo, quản lý – Mẫu 02A'}),h('option',{value:'dv',text:'Đảng viên không giữ chức vụ lãnh đạo, quản lý – Mẫu 02B'}));ks.value=S.kindMode||'auto';
  if(EDT)root.append(h('div',{class:'banner warn'},'Chế độ quản trị: bạn đang xem và sửa bản chấm của '+(S.info.name||'đảng viên')+' – mọi thay đổi được lưu vào bản của người đó. ',h('button',{class:'btn sm',text:'Xong, quay lại tổng hợp',onclick:exitEdit})));
+ R.chip=h('div',{class:'banner'});root.append(R.chip);
  root.append(h('div',{class:'banner'+(db&&uid?'':' warn'),text:db&&uid?'Bản chấm của bạn tự động lưu vào hệ thống; chỉ bạn và người quản trị xem được. Tải minh chứng ngay tại từng nhóm tiêu chí hoặc từng nhiệm vụ.':'Chế độ cá nhân: bản chấm chỉ lưu tạm trên thiết bị này và người quản trị chưa nhìn thấy. Hãy mở bằng liên kết được chia sẻ và đăng nhập để nộp lên hệ thống.'}),
   h('div',{class:'card'},h('h2',{text:'Thông tin cá nhân và đối tượng đánh giá'}),h('div',{class:'grid'},h('label',{class:'f',style:'grid-column:1/-1'},'Bộ tiêu chí áp dụng',ks),h('p',{class:'hint',style:'grid-column:1/-1;margin:0',text:kindNote()}),h('label',{class:'f'},'Kỳ đánh giá',qs),h('label',{class:'f'},'Năm',ys),sel(S.info,'dangbo','Đảng bộ',['Đảng bộ xã Vĩnh Gia'],true),sel(S.info,'org','Chi bộ',['Chi bộ Trường TH&THCS Vĩnh Gia 2'],true),fld(S.info,'name','Họ và tên'),dobF(S.info,'Ngày sinh'),sel(S.info,'partyRole','Chức vụ Đảng',['Bí thư chi bộ','Phó bí thư chi bộ','Chi uỷ viên','Đảng viên'],false,applyKind),sel(S.info,'govRole','Chức vụ chính quyền',['Hiệu trưởng','Phó hiệu trưởng','Tổ trưởng chuyên môn','Tổ trưởng văn phòng','Giáo viên','TPT Đội','Nhân viên'],false,applyKind),sel(S.info,'unionRole','Chức vụ đoàn thể',['Bí thư Đoàn thanh niên','Không']),fld(S.info,'unit','Đơn vị công tác'),fld(S.info,'place','Địa danh (nơi ký)','VD: Vĩnh Gia'))));
  R.A=h('b'),R.B=h('b'),R.T=h('b'),R.L=h('b');
@@ -409,7 +424,7 @@ function render(){
    list.append(h('div',{class:'tk'},h('div',{class:'row'},h('b',{text:'Nhiệm vụ '+(ti+1)}),h('span',{class:'sp'}),h('button',{class:'x',title:'Xóa nhiệm vụ',text:'×',onclick:()=>{ts.splice(ti,1);dirty();render();}})),
     h('div',{class:'g6'},T('name','Nhiệm vụ / sản phẩm công việc','VD: Báo cáo chuyên đề','w2'),T('prod','Sản phẩm','Báo cáo, tờ trình…'),T('td','Tiến độ yêu cầu','Hằng quý…')),
     h('div',{class:'g6'},I('plan','Số lượng kế hoạch'),h('label',{class:'f'},'Hệ số quy đổi',cf),I('done','A – SL hoàn thành'),I('qa','B – Chất lượng (thực tế)','= SL'),I('ta','C – Tiến độ (thực tế)','= SL'),I('la','D – Lãnh đạo, chỉ đạo (thực tế)','= SL')),
-    h('div',{class:'g6'},h('label',{class:'f w2'},'Mức độ đáp ứng',mc),T('note','Ghi chú','','w2')),ln,evBox(t.ev,false,'Trục '+id+' - '+(t.name||'Nhiệm vụ '+(ti+1)))));
+    h('div',{class:'g6'},h('label',{class:'f w2'},'Mức độ đáp ứng',mc),T('note','Ghi chú','','w2')),h('div',{class:'g6'},T('qn','Lý do B (chất lượng) – hiện ở phụ lục','VD: phải sửa đổi 1 lần','w2'),T('tn','Lý do C (tiến độ)','VD: chậm tiến độ','w2'),T('ln','Lý do D (lãnh đạo, chỉ đạo)','VD: chưa tốt','w2')),ln,evBox(t.ev,false,'Trục '+id+' - '+(t.name||'Nhiệm vụ '+(ti+1)))));
   });
   const mxi=h('input',{type:'text',inputmode:'decimal',style:'width:64px',value:bl(S.mx[id])?'':S.mx[id],placeholder:String(m[2]),oninput:e=>{S.mx[id]=e.target.value;dirty();}});
   box.append(h('header',null,h('h3',null,'Trục '+id+'. '+m[1].replace(/\s*\(Trục \d\)$/,''),h('small',{text:'Điểm tối đa mặc định (Mẫu số 03): '+m[2]})),h('div',{class:'row'},rf.pts,h('label',{class:'f',style:'flex-direction:row;align-items:center;gap:4px'},'Điểm tối đa',mxi),h('label',{class:'chk hint'},h('input',{type:'checkbox',checked:!!S.na[id],onchange:e=>{S.na[id]=e.target.checked;box.classList.toggle('na',e.target.checked);dirty();}}),'Không áp dụng'))),
@@ -434,8 +449,8 @@ function render(){
    h('label',{class:'f'},'Tự đề xuất xếp loại (ghi vào mục II Mẫu số 03)',dxs)));
  root.append(R.auto);
  /* Chữ ký */
- root.append(sigCard());
- R.rate=h('div',{class:'card'});root.append(R.rate,h('div',{class:'row'},h('button',{class:'btn',text:'Xem trước, in hoặc lưu PDF Mẫu số 03',onclick:()=>openPrint(S,calc(S),MY.periods,RT.periods&&RT.periods[key()])}),h('button',{class:'btn ghost',text:'Lưu ngay',onclick:e=>saveNow(e.currentTarget)}),h('button',{class:'btn ghost',text:'Tải Excel của tôi',onclick:()=>exportXlsx([{d:{uid,name:S.info.name,periods:{[key()]:S}},k:key()}],'kpi-cua-toi')}),h('span',{class:'hint',id:'sn'})));
+ root.append(sigCard(),sendCard());
+ R.rate=h('div',{class:'card'});root.append(R.rate,h('div',{class:'row'},h('button',{class:'btn',text:'Xem trước, in hoặc lưu PDF Mẫu số 03',onclick:()=>openPrint(S,calc(S),MY.periods,RT.periods&&RT.periods[key()])}),h('button',{class:'btn ghost',text:'Xem, in Phụ lục bảng tính điểm (tập thể, cá nhân)',onclick:()=>openPhuLuc(S,calc(S))}),h('button',{class:'btn ghost',text:'Tải Word (Mẫu 03 + Phụ lục)',onclick:()=>exportWord('Mau-so-03-va-phu-luc-'+safeN(S.info.name||'kpi'),wParts(S,calc(S),MY.periods,RT.periods&&RT.periods[key()]),'Mẫu số 03 và Phụ lục')}),h('button',{class:'btn ghost',text:'Lưu ngay',onclick:e=>saveNow(e.currentTarget)}),h('button',{class:'btn ghost',text:'Tải Excel của tôi',onclick:()=>exportXlsx([{d:{uid,name:S.info.name,periods:{[key()]:S}},k:key()}],'kpi-cua-toi')}),h('span',{class:'hint',id:'sn'})));
  root.append(histCard());
  upd();showRate();
 }
@@ -447,9 +462,30 @@ function histCard(){
  if(!ks.length){c.append(h('p',{class:'hint',text:'Chưa có kỳ nào được lưu.'}));return c;}
  const tb=h('tbody');
  ks.forEach(k=>{const p=MY.periods[k],cc=calc(p);setKind(S.kind);
-  tb.append(h('tr',null,h('td',{text:kp(k)+(k===key()?' (đang mở)':'')}),h('td',{style:'white-space:nowrap'},h('b',{text:fmtDT(p.updated)}),h('div',{class:'hint',text:ago(p.updated)+(p.updatedBy?' · '+p.updatedBy:'')})),h('td',{class:'n',text:fmt(cc.T)+'/100'}),h('td',{style:'white-space:nowrap'},k===key()?null:h('button',{class:'btn ghost sm',text:'Mở',onclick:()=>pick(k.slice(0,4),k.slice(-1))}),' ',h('button',{class:'btn ghost sm',style:'color:var(--bad);border-color:var(--bad)',text:'Xoá',onclick:async()=>{if(HARM!==k){HARM=k;toast('Bấm “Xoá” lần nữa để xác nhận xoá '+kp(k),1);setTimeout(()=>{if(HARM===k)HARM=null;},4000);return;}HARM=null;clearTimeout(tm);delete MY.periods[k];if(k===key()){const y=S.year,q=S.quarter,kd=S.kind,inf=JSON.parse(JSON.stringify(S.info));S=newS(y,q);S.kind=kd;S.info=inf;}await persistMY();toast('Đã xoá '+kp(k));render();}}))));});
- c.append(h('div',{class:'wrap'},h('table',null,h('thead',null,h('tr',null,['Kỳ','Cập nhật gần nhất','Tổng điểm','Thao tác'].map(x=>h('th',{text:x})))),tb)));
+  tb.append(h('tr',null,h('td',{text:kp(k)+(k===key()?' (đang mở)':'')}),h('td',{style:'white-space:nowrap'},h('b',{text:fmtDT(p.updated)}),h('div',{class:'hint',text:ago(p.updated)+(p.updatedBy?' · '+p.updatedBy:'')})),h('td',{class:'n',text:fmt(cc.T)+'/100'}),h('td',null,isSent(p)?h('span',{class:'ok',text:'✔ Đã gửi '+fmtDT(p.sent||p.updated)}):h('span',{class:'warnp',text:'✎ Bản nháp (chưa gửi)'})),h('td',{style:'white-space:nowrap'},k===key()?null:h('button',{class:'btn ghost sm',text:'Mở',onclick:()=>pick(k.slice(0,4),k.slice(-1))}),' ',h('button',{class:'btn ghost sm',style:'color:var(--bad);border-color:var(--bad)',text:'Xoá',onclick:async()=>{if(HARM!==k){HARM=k;toast('Bấm “Xoá” lần nữa để xác nhận xoá '+kp(k),1);setTimeout(()=>{if(HARM===k)HARM=null;},4000);return;}HARM=null;clearTimeout(tm);delete MY.periods[k];if(k===key()){const y=S.year,q=S.quarter,kd=S.kind,inf=JSON.parse(JSON.stringify(S.info));S=newS(y,q);S.kind=kd;S.info=inf;}await persistMY();toast('Đã xoá '+kp(k));render();}}))));});
+ c.append(h('div',{class:'wrap'},h('table',null,h('thead',null,h('tr',null,['Kỳ','Cập nhật gần nhất','Tổng điểm','Trạng thái','Thao tác'].map(x=>h('th',{text:x})))),tb)));
  return c;
+}
+function sendCard(){
+ const box=h('div',{class:'card'}),msg=h('div'),btn=h('button',{class:'btn',text:'Hoàn tất & gửi cho quản trị'}),back=h('button',{class:'btn ghost',text:'Rút lại về bản nháp'});let arm2=false,tt=0;
+ const need=()=>{const c=calc(S),m=[];if(!(S.info.name||'').trim())m.push('chưa nhập họ tên');if(c.miss)m.push('còn '+c.miss+' tiêu chí chung chưa đánh dấu');if(!c.ntask)m.push('chưa nhập nhiệm vụ nào');if(c.pend)m.push(c.pend+' trục chưa có nhiệm vụ (thêm nhiệm vụ hoặc tích “Không áp dụng”)');return m;};
+ const paint=()=>{const sent=isSent(S),m=need();
+  box.textContent='';box.append(h('h2',{text:'Hoàn tất và gửi bản đánh giá'}));
+  msg.textContent='';
+  if(sent)msg.append(h('p',{class:'ok',text:'✔ ĐÃ GỬI lúc '+fmtDT(S.sent||S.updated)+'. Quản trị đã thấy bản này trong bảng tổng hợp. Nếu bạn sửa lại, bản sẽ chuyển về nháp cho đến khi bạn gửi lại.'}));
+  else{msg.append(h('p',{class:'warnp',text:'✎ BẢN NHÁP – đã được lưu để lần sau vào làm tiếp, nhưng quản trị CHƯA thấy bản này trong bảng tổng hợp.'}));
+   if(m.length)msg.append(h('p',{class:'hint',text:'Chưa thể gửi vì: '+m.join('; ')+'.'}));
+   else msg.append(h('p',{class:'hint',text:'Đã đủ điều kiện gửi. Hãy kiểm tra lại điểm, minh chứng và chữ ký trước khi gửi.'}));}
+  btn.hidden=sent;btn.disabled=!!m.length;btn.textContent='Hoàn tất & gửi cho quản trị';arm2=false;back.hidden=!sent||!!EDT;
+  box.append(msg,h('div',{class:'row'},btn,back));
+  if(R.chip){R.chip.className='banner'+(sent?'':' warn');R.chip.textContent=sent?'✔ Bản '+kp(key())+' đã gửi lúc '+fmtDT(S.sent||S.updated)+'.':'✎ Bản '+kp(key())+' đang là BẢN NHÁP – quản trị chưa thấy. Làm xong hãy kéo xuống cuối trang bấm “Hoàn tất & gửi”.';}};
+ btn.onclick=async()=>{if(need().length)return;
+  if(!arm2){arm2=true;btn.textContent='Bấm lần nữa để XÁC NHẬN GỬI (đảm bảo đã xong)';clearTimeout(tt);tt=setTimeout(()=>{arm2=false;btn.textContent='Hoàn tất & gửi cho quản trị';},5000);return;}
+  clearTimeout(tm);S.sent=Date.now();btn.disabled=true;const ok=await save();
+  if(ok){toast((db&&uid)?'✔ Đã gửi bản đánh giá cho quản trị lúc '+new Date().toLocaleTimeString('vi-VN'):'✔ Đã đánh dấu hoàn tất (đang chạy riêng lẻ, chưa nộp lên hệ thống)',0,'ok');}
+  else{S.sent=0;toast('Chưa gửi được. Kiểm tra kết nối mạng rồi thử lại.',1);}paint();};
+ back.onclick=async()=>{clearTimeout(tm);S.sent=0;await save();toast('Đã rút về bản nháp. Quản trị không còn thấy bản này.');paint();};
+ R.send=paint;paint();return box;
 }
 function sigCard(){
  const W=420,H=130,cv=h('canvas',{width:W,height:H,class:'sigcv'}),ctx=cv.getContext('2d');
@@ -465,7 +501,7 @@ function sigCard(){
   h('div',null,cv),h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn ghost sm',text:'Xóa chữ ký',onclick:()=>{ctx.clearRect(0,0,W,H);S.sig='';S.signedAt=0;dirty();}}),h('label',{class:'up'},'Tải ảnh chữ ký',file),h('span',{class:'hint',text:'Ký rõ họ tên: '+(S.info.name||'(chưa nhập họ tên)')})));
 }
 function upd(){
- if(!R||!R.A)return;const c=calc(S);
+ if(!R||!R.A)return;const c=calc(S);if(R.send)R.send();
  R.A.textContent=fmt(c.A);R.B.textContent=fmt(c.B);R.T.textContent=fmt(c.T);R.At.textContent=fmt(c.A);
  IT.forEach(i=>R.it[i[0]].textContent=av(S.a[i[0]])===1?String(i[1]):'0');
  c.gp.forEach((v,g)=>R.gp[g].textContent=String(v));
@@ -490,7 +526,8 @@ function showRate(){
  R.rate.append(h('h2',{text:'III. Kết quả xếp loại do quản trị, cấp có thẩm quyền xác nhận – '+kl(key())}),
   r?h('div',null,h('p',null,'Xếp loại: ',h('b',{text:r.level||'—'})),r.note?h('p',{text:'Nhận xét: '+r.note}):null):h('p',{class:'hint',text:'Chưa có xếp loại cho kỳ này. Điểm và mức tự xếp loại ở trên chỉ mang tính đề xuất.'}));
 }
-function formHTML(r,c,per,adm){
+function formHTML(r,c,per,adm){return formHTML0(r,c,per,adm)+phuLuc(r,c);}
+function formHTML0(r,c,per,adm){
  setKind(r.kind);
  const I=r.info||{},rt=rate(r,c,per);setKind(r.kind);
  const dv=r.dx===''||r.dx==null?rt.lv:+r.dx,isY=String(r.quarter)==='0',kd=r.kd||{},ldql=r.kind!=='dv';
@@ -538,28 +575,93 @@ function formHTML(r,c,per,adm){
  +'<p>- Ban thường vụ đảng ủy cơ sở (hoặc đảng ủy cơ sở đối với nơi không có ban thường vụ) hoặc đảng ủy trực thuộc cơ sở xếp loại mức chất lượng: ……………………………</p><div class="sg"><b>T/M CẤP CÓ THẨM QUYỀN</b><br><i>(Xác lập thời điểm, ký, ghi rõ họ tên và đóng dấu)</i><div style="height:70px"></div></div>'
  +'<div style="break-before:page"></div><h3 style="text-align:center">PHỤ LỤC – TIÊU CHÍ ĐÁNH GIÁ ĐỐI VỚI CÁ NHÂN ('+(ldql?'Phụ lục 02A':'Phụ lục 02B')+')</h3>'+info+'<p><b>'+aTitle+'</b></p>'+tabA+'<p><b>'+bTitle+'</b></p>'+tabB+'<p><b>Bảng chấm điểm KPI theo từng nhiệm vụ</b></p>'+tabK+'</div>';
 }
+/* ---------- Phụ lục bảng tính điểm của tập thể, cá nhân ---------- */
+function plData(r,c){
+ const act=c.ax.filter(a=>!a.na&&a.has);let w=0,Aw=0,Bw=0,Cw=0,Dw=0,capped=false;
+ c.ax.forEach(a=>{if(a.na)return;const k=c.sm>0?a.eff/70:0;Aw+=k*a.A;Bw+=k*a.B;Cw+=k*a.C;Dw+=k*a.D;if(a.kpi>1)capped=true;});
+ return{act,Aw,Bw,Cw,Dw,capped,kpi:c.ax.reduce((t,x)=>t+x.pts,0)/70};
+}
+function phuLuc(r,c){
+ setKind(r.kind);
+ const I=r.info||{},isY=String(r.quarter)==='0',qt=isY?'Năm '+esc(r.year):'Quý '+esc(r.quarter)+', năm '+esc(r.year);
+ const d=r.signedAt?new Date(r.signedAt):new Date(),P=plData(r,c),td=(x,cl)=>'<td class="'+(cl||'c')+'">'+x+'</td>',cn=(v,n)=>fmt(v)+(String(n||'').trim()?' ('+esc(String(n).trim())+')':'');
+ let rows='';
+ c.ax.forEach((a,i)=>{if(a.na)return;const ts=((r.ax||{})[a.id]||[]);
+  rows+='<tr class="gr"><td colspan="15">Trục '+a.id+' – '+esc(AX[i][1])+' (tối đa '+fmt(a.eff)+' điểm)</td></tr>';
+  if(!a.has){rows+='<tr><td colspan="15"><i>Chưa có nhiệm vụ trong trục này (0 điểm).</i></td></tr>';return;}
+  ts.forEach((t,j)=>{const x=a.rows[j];rows+='<tr>'+td(j+1)+td(esc(t.name||''),'')+td(esc(t.prod||''),'')+td(fmt(x.p))+td(esc(t.td||''),'')+td(fmt(x.c))+td(fmt(x.P))+td(fmt(x.d))+td(fmt(x.Sa))+td(cn(x.qa,t.qn))+td(fmt(x.Sb))+td(cn(x.ta,t.tn))+td(fmt(x.Sc))+td(cn(x.la,t.ln))+td(fmt(x.Sd))+'</tr>';});
+  rows+='<tr class="gr"><td></td><td colspan="5">Tổng trục '+a.id+'</td>'+td(fmt(a.P))+td('')+td(fmt(a.Sa))+td('')+td(fmt(a.Sb))+td('')+td(fmt(a.Sc))+td('')+td(fmt(a.Sd))+'</tr>';});
+ const tP=P.act.reduce((s,a)=>s+a.P,0),tA=P.act.reduce((s,a)=>s+a.Sa,0),tB=P.act.reduce((s,a)=>s+a.Sb,0),tC=P.act.reduce((s,a)=>s+a.Sc,0),tD=P.act.reduce((s,a)=>s+a.Sd,0);
+ rows+='<tr class="gr"><td></td><td colspan="5">TỔNG CỘNG</td>'+td(fmt(tP))+td('')+td(fmt(tA))+td('')+td(fmt(tB))+td('')+td(fmt(tC))+td('')+td(fmt(tD))+'</tr>';
+ const head='<thead><tr><th rowspan="3">TT</th><th colspan="6">NHIỆM VỤ ĐỀ RA THEO KẾ HOẠCH</th><th colspan="8">THỰC TẾ TRIỂN KHAI</th></tr>'
+  +'<tr><th rowspan="2">Nhiệm vụ</th><th rowspan="2">Sản phẩm</th><th rowspan="2">Số lượng</th><th rowspan="2">Tiến độ</th><th rowspan="2">Hệ số quy đổi</th><th rowspan="2">Số lượng quy đổi</th>'
+  +'<th colspan="2">KPI (Số lượng) – A</th><th colspan="2">KPI (Chất lượng) – B</th><th colspan="2">KPI (Tiến độ) – C</th><th colspan="2">Lãnh đạo, chỉ đạo, điều hành – D</th></tr>'
+  +'<tr><th>Thực tế hoàn thành</th><th>Quy đổi</th><th>Thực tế hoàn thành</th><th>Quy đổi</th><th>Thực tế hoàn thành</th><th>Quy đổi</th><th>Thực tế hoàn thành</th><th>Quy đổi</th></tr>'
+  +'<tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6=3×5</th><th>7</th><th>8=7×5</th><th>9</th><th>10=9×5</th><th>11</th><th>12=11×5</th><th>13</th><th>14=13×5</th></tr></thead>';
+ let sy='<p><b>Từ bảng trên suy ra:</b></p>';
+ c.ax.forEach(a=>{if(a.na)return;sy+='<p>• Trục '+a.id+': '+(a.has?'A = '+fmt(a.Sa)+'/'+fmt(a.P)+' = '+pct(a.A)+'; B = '+fmt(a.Sb)+'/'+fmt(a.P)+' = '+pct(a.B)+'; C = '+fmt(a.Sc)+'/'+fmt(a.P)+' = '+pct(a.C)+'; D = '+fmt(a.Sd)+'/'+fmt(a.P)+' = '+pct(a.D)+' ⇒ KPI = (A+B+C+D)/4 = '+pct(a.kpi)+(a.kpi>1?' (tính tối đa 100%)':'')+' ⇒ điểm = '+fmt(a.pts)+'/'+fmt(a.eff):'chưa có nhiệm vụ ⇒ 0/'+fmt(a.eff)+' điểm')+'</p>';});
+ const one=c.ax.filter(a=>!a.na).length===1;
+ sy+='<p><b>Tổng hợp:</b> A = '+pct(P.Aw)+'&nbsp;&nbsp; B = '+pct(P.Bw)+'&nbsp;&nbsp; C = '+pct(P.Cw)+'&nbsp;&nbsp; D = '+pct(P.Dw)+(one?'':' <i>(bình quân theo điểm tối đa từng trục)</i>')+'</p>'
+  +'<p>⇒ KPI = (A+B+C+D)/4 = ('+pct(P.Aw)+' + '+pct(P.Bw)+' + '+pct(P.Cw)+' + '+pct(P.Dw)+')/4 = <b>'+pct(P.kpi)+'</b>'+(P.capped?' <i>(đã khống chế tối đa 100% từng trục)</i>':'')+'</p>'
+  +'<p><b>Tổng điểm = '+fmt(c.A)+' (nhóm tiêu chí chung, tối đa 30) + ('+pct(P.kpi)+' × 70) = '+fmt(c.A)+' + '+fmt(c.B)+' = '+fmt(c.T)+' điểm.</b></p>'
+  +'<p class="hint2"><i>Ghi chú: Số lượng quy đổi (cột 8) = min(thực tế; kế hoạch) × hệ số; các cột 10, 12, 14 = thực tế × hệ số. Cột chất lượng, tiến độ, lãnh đạo chỉ đạo để trống thì lấy bằng số lượng thực tế hoàn thành.</i></p>';
+ const sg='<div class="sg"><i>'+esc(I.place||'……')+', ngày '+d.getDate()+' tháng '+(d.getMonth()+1)+' năm '+d.getFullYear()+'</i><br><b>NGƯỜI LẬP BẢNG</b><br><i>(Ký, ghi rõ họ tên)</i><br>'+(r.sig?'<img src="'+esc(r.sig)+'" alt="Chữ ký">':'<div style="height:70px"></div>')+'<br><b>'+esc(I.name||'')+'</b></div>';
+ return '<div class="pg land"><table class="hd"><tr><td style="width:48%;text-align:center"><b>'+esc((I.dangbo||'ĐẢNG ỦY/CƠ QUAN, ĐƠN VỊ ……').toUpperCase())+'</b><br><b>'+esc((I.org||'CHI BỘ ……').toUpperCase())+'</b></td><td style="text-align:center"><b>ĐẢNG CỘNG SẢN VIỆT NAM</b><br><i>'+esc(I.place||'……')+', ngày '+d.getDate()+' tháng '+(d.getMonth()+1)+' năm '+d.getFullYear()+'</i></td></tr></table>'
+  +'<h2 class="tt">PHỤ LỤC BẢNG TÍNH ĐIỂM CỦA TẬP THỂ, CÁ NHÂN</h2><p class="c"><b>'+qt+'</b></p>'
+  +'<p>Họ và tên (cá nhân/người đại diện tập thể): <b>'+esc(I.name||'……………')+'</b> &nbsp; Đơn vị: '+esc(I.unit||'……………')+(I.org?' &nbsp; Chi bộ: '+esc(I.org):'')+'</p>'
+  +'<table class="t s">'+head+'<tbody>'+rows+'</tbody></table>'+sy+sg+'</div>';
+}
+function openPhuLuc(r,c){
+ const old=$('#pf');if(old)old.remove();
+ const pf=h('div',{id:'pf'});pf.innerHTML='<div class="noprint bar2"><button class="btn" id="pfp">In / Lưu PDF</button><button class="btn ghost" id="pfw">Tải Word (.doc)</button><button class="btn ghost" id="pfc">Đóng</button><span class="hint">Phụ lục bảng tính điểm – in khổ A4 ngang. Trong hộp thoại in, chọn “Lưu thành PDF”.</span></div>'+phuLuc(r,c);
+ document.body.append(pf);document.body.classList.add('pfopen');pf.querySelector('#pfw').onclick=()=>exportWord('Phu-luc-bang-tinh-diem-'+safeN((r.info||{}).name||'kpi'),[{html:phuLuc(r,c),land:true}],'Phụ lục bảng tính điểm');
+ pf.querySelector('#pfc').onclick=()=>{pf.remove();document.body.classList.remove('pfopen');};
+ pf.querySelector('#pfp').onclick=()=>{try{window.print();}catch(e){toast('Trình duyệt chặn in – hãy mở trang bằng địa chỉ riêng (Netlify, GitHub)',1);}};
+}
+/* ---------- Xuất Word ---------- */
+function wordHTML(parts,title){
+ const body=parts.map((p,i)=>(i?'<br clear="all" style="page-break-before:always;mso-break-type:section-break">':'')+'<div class="'+(p.land?'SL':'SP')+'">'+p.html.replace(/<img[^>]*>/g,'').replace(/<div style="break-before:page"><\/div>/g,'<br clear="all" style="page-break-before:always">')+'</div>').join('');
+ return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(title||'KPI')+'</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>'
+ +'@page SP{size:595.3pt 841.9pt;margin:50pt 45pt 50pt 60pt}@page SL{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:45pt 45pt 45pt 45pt}div.SP{page:SP}div.SL{page:SL}'
+ +'body{font-family:"Times New Roman",serif;font-size:13pt}p{margin:3pt 0}table{border-collapse:collapse}table.hd{width:100%}table.hd td{border:none;font-size:12pt}'
+ +'table.t{width:100%}table.t td,table.t th{border:1px solid #000;padding:2pt 4pt;font-size:11pt;vertical-align:top}table.t th{background:#e8e8e8}table.s td,table.s th{font-size:9pt;padding:1pt 3pt}tr.gr td{background:#f0f0f0;font-weight:bold}'
+ +'.c{text-align:center}h2.tt{text-align:center;font-size:15pt;margin:12pt 0 2pt}h3{text-align:center}.sg{width:45%;margin-left:55%;text-align:center}.hint2{font-size:10pt}'
+ +'</style></head><body>'+body+'</body></html>';
+}
+async function exportWord(name,parts,title){await saveFile(name+'.doc',new Blob(['﻿'+wordHTML(parts,title)],{type:'application/msword'}));}
+const wParts=(r,c,per,adm)=>[{html:formHTML0(r,c,per,adm)},{html:phuLuc(r,c),land:true}];
+function sumHTML(rows){
+ const T=tables(rows).s1,want=['STT','Họ và tên','Đơn vị','Kỳ','Tiêu chí chung (30)','Trục 1','Trục 2','Trục 3','Trục 4','Trục 5','Trục 6','Nhiệm vụ (70)','Tổng (100)','Tự xếp loại (tự động)','Xếp loại (quản trị duyệt)','Gửi lúc'],ix=want.map(w=>T[0].indexOf(w));
+ return '<h2 class="tt">BẢNG TỔNG HỢP KẾT QUẢ TỰ CHẤM KPI CỦA ĐẢNG VIÊN</h2><p class="c"><i>Chỉ gồm các bản đã hoàn tất và gửi</i></p><table class="t s"><thead><tr>'+want.map(w=>'<th>'+esc(w)+'</th>').join('')+'</tr></thead><tbody>'+T.slice(1).map(r=>'<tr>'+ix.map(i=>'<td>'+esc(r[i]==null?'':r[i])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
 function openPrint(r,c,per,adm){
  const old=$('#pf');if(old)old.remove();
- const pf=h('div',{id:'pf'});pf.innerHTML='<div class="noprint bar2"><button class="btn" id="pfp">In / Lưu PDF</button><button class="btn ghost" id="pfc">Đóng</button><span class="hint">Trong hộp thoại in, chọn “Lưu thành PDF” để xuất tệp. Khổ A4.</span></div>'+formHTML(r,c,per,adm);
+ const pf=h('div',{id:'pf'});pf.innerHTML='<div class="noprint bar2"><button class="btn" id="pfp">In / Lưu PDF</button><button class="btn ghost" id="pfw">Tải Word (.doc)</button><button class="btn ghost" id="pfc">Đóng</button><span class="hint">Trong hộp thoại in, chọn “Lưu thành PDF” để xuất tệp. Khổ A4.</span></div>'+formHTML(r,c,per,adm);
  document.body.append(pf);document.body.classList.add('pfopen');
  pf.querySelector('#pfc').onclick=()=>{pf.remove();document.body.classList.remove('pfopen');};
+ pf.querySelector('#pfw').onclick=()=>exportWord('Mau-so-03-va-phu-luc-'+safeN((r.info||{}).name||'kpi'),wParts(r,c,per,adm),'Mẫu số 03 và Phụ lục');
  pf.querySelector('#pfp').onclick=()=>{try{window.print();}catch(e){toast('Trình duyệt chặn in – hãy mở trang bằng địa chỉ riêng (Netlify, GitHub)',1);}};
 }
 /* ---------- Xuất Excel, CSV ---------- */
 function ratOf(x){return ((RALL[x.d.uid]||(x.d.uid===uid?RT:{})).periods||{})[x.k];}
 function tables(rows){
- const s1=[['STT','Họ và tên','Đơn vị','Chức vụ Đảng','Kỳ','Tiêu chí chung (30)','Trục 1','Trục 2','Trục 3','Trục 4','Trục 5','Trục 6','Nhiệm vụ (70)','Tổng (100)','Tự xếp loại (tự động)','Tự đề xuất','Số tệp minh chứng','Đã ký','Xếp loại (quản trị duyệt)','Nhận xét','Đối tượng','Cập nhật lúc']];
+ const s1=[['STT','Họ và tên','Đơn vị','Chức vụ Đảng','Kỳ','Tiêu chí chung (30)','Trục 1','Trục 2','Trục 3','Trục 4','Trục 5','Trục 6','Nhiệm vụ (70)','Tổng (100)','Tự xếp loại (tự động)','Tự đề xuất','Số tệp minh chứng','Đã ký','Xếp loại (quản trị duyệt)','Nhận xét','Đối tượng','Cập nhật lúc','Gửi lúc']];
  const s2=[['Họ và tên','Kỳ','Trục','Nhiệm vụ','Sản phẩm','Tiến độ','SL kế hoạch','Hệ số quy đổi','SL quy đổi','A thực tế','A quy đổi','B thực tế','B quy đổi','C thực tế','C quy đổi','D thực tế','D quy đổi','Mức độ đáp ứng','Ghi chú','Số minh chứng','Tên tệp minh chứng']];
  const s3=[['Họ và tên','Kỳ','Mã','Nội dung tiêu chí','Đảm bảo','Không đảm bảo','Điểm tối đa','Điểm đạt','Ghi chú']];
  rows.forEach((x,i)=>{const p=x.d.periods[x.k],c=calc(p),rt=ratOf(x)||{},nm=p.info.name||x.d.name||'',au=rate(p,c,x.d.periods),dv=p.dx===''||p.dx==null?au.lv:+p.dx;
-  s1.push([i+1,nm,p.info.unit||'',p.info.partyRole||'',kp(x.k),c.A,...pad6(c.ax.map(a=>a.na?'N/A':r2(a.pts))),c.B,c.T,au.name,LV[dv],evN(p),p.sig?'Có':'Chưa',rt.level||'',rt.note||'',p.kind==='dv'?'Đảng viên không giữ chức vụ (02B)':'Cán bộ lãnh đạo, quản lý (03/02A)',fmtDT(p.updated)]);
+  s1.push([i+1,nm,p.info.unit||'',p.info.partyRole||'',kp(x.k),c.A,...pad6(c.ax.map(a=>a.na?'N/A':r2(a.pts))),c.B,c.T,au.name,LV[dv],evN(p),p.sig?'Có':'Chưa',rt.level||'',rt.note||'',p.kind==='dv'?'Đảng viên không giữ chức vụ (02B)':'Cán bộ lãnh đạo, quản lý (03/02A)',fmtDT(p.updated),fmtDT(p.sent||p.updated)]);
   c.ax.forEach(a=>{const ts=(p.ax||{})[a.id]||[];ts.forEach((t,j)=>{const w=a.rows[j],ev=t.ev||[];s2.push([nm,kp(x.k),'Trục '+a.id,t.name||'',t.prod||'',t.td||'',w.p,w.c,r2(w.P),w.d,r2(w.Sa),w.qa,r2(w.Sb),w.ta,r2(w.Sc),w.la,r2(w.Sd),t.muc?MUC[+t.muc]:'',t.note||'',ev.length,ev.map(f=>f.name).join('; ')]);});
    if(a.has)s2.push([nm,kp(x.k),'Trục '+a.id,'TỔNG TRỤC – KPI '+pct(a.kpi)+' ⇒ '+fmt(a.pts)+'/'+fmt(a.eff)+' điểm','','','','',r2(a.P),'',r2(a.Sa),'',r2(a.Sb),'',r2(a.Sc),'',r2(a.Sd),'','','','']);});
   setKind(p.kind);IT.forEach(it=>{const v=av((p.a||{})[it[0]]);s3.push([nm,kp(x.k),it[0],it[2],v===1?'X':'',v===2?'X':'',it[1],v===1?it[1]:0,(p.an||{})[it[0]]||'']);});});
- return{s1,s2,s3};
+ const s4=[['Họ và tên','Kỳ','Trục','TT','Nhiệm vụ','Sản phẩm','Số lượng','Tiến độ','Hệ số quy đổi','Số lượng quy đổi','A thực tế','A quy đổi','B thực tế','B quy đổi','C thực tế','C quy đổi','D thực tế','D quy đổi','Ghi chú / KPI']];
+ rows.forEach(x=>{const p=x.d.periods[x.k],c=calc(p),nm=p.info.name||x.d.name||'',P=plData(p,c);
+  c.ax.forEach(a=>{if(a.na||!a.has)return;((p.ax||{})[a.id]||[]).forEach((t,j)=>{const w=a.rows[j];s4.push([nm,kp(x.k),'Trục '+a.id,j+1,t.name||'',t.prod||'',w.p,t.td||'',w.c,r2(w.P),w.d,r2(w.Sa),w.qa+(t.qn?' ('+t.qn+')':''),r2(w.Sb),w.ta+(t.tn?' ('+t.tn+')':''),r2(w.Sc),w.la+(t.ln?' ('+t.ln+')':''),r2(w.Sd),'']);});
+   s4.push([nm,kp(x.k),'Trục '+a.id,'','Tổng trục','','','','',r2(a.P),'',r2(a.Sa),'',r2(a.Sb),'',r2(a.Sc),'',r2(a.Sd),'A '+pct(a.A)+'; B '+pct(a.B)+'; C '+pct(a.C)+'; D '+pct(a.D)+' ⇒ KPI '+pct(a.kpi)+' ⇒ '+fmt(a.pts)+'/'+fmt(a.eff)+' điểm']);});
+  s4.push([nm,kp(x.k),'TỔNG','','Tổng điểm = '+fmt(c.A)+' + (KPI '+pct(P.kpi)+' × 70) = '+fmt(c.T),'','','','','','','','','','','','','','A '+pct(P.Aw)+'; B '+pct(P.Bw)+'; C '+pct(P.Cw)+'; D '+pct(P.Dw)+' ⇒ KPI '+pct(P.kpi)]);});
+ return{s1,s2,s3,s4};
 }
 function buildBook(rows){const T=tables(rows),wb=XLSX.utils.book_new();
- [['Tổng hợp',T.s1],['Bảng điểm KPI chi tiết',T.s2],['Tiêu chí chung',T.s3]].forEach(([n,a])=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map((_,j)=>({wch:j===1||j===3?32:16}));XLSX.utils.book_append_sheet(wb,ws,n);});
+ [['Tổng hợp',T.s1],['Bảng điểm KPI chi tiết',T.s2],['Tiêu chí chung',T.s3],['Phụ lục bảng tính điểm',T.s4]].forEach(([n,a])=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map((_,j)=>({wch:j===1||j===3?32:16}));XLSX.utils.book_append_sheet(wb,ws,n);});
  return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
 async function saveFile(name,blob){
  let dl=null;try{dl=await claude.use('downloads');}catch(e){}
@@ -572,8 +674,9 @@ async function csv(rows,name){const q=v=>{v=String(v);return /[",\n]/.test(v)?'"
 async function copySheet(rows){const t=tables(rows).s1.map(r=>r.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Đã sao chép '+rows.length+' dòng – mở Google Sheets và dán (Ctrl+V)');}catch(e){toast('Trình duyệt chặn sao chép – hãy dùng Tải Excel',1);}}
 /* ---------- Quản trị ---------- */
 let AF={y:Y0,q:Q0},arm=null,OPEN={};
-function adRows(){const rows=[];KALL.forEach(d=>Object.keys(d.periods||{}).forEach(k=>{if((!AF.y||k.startsWith(AF.y+'Q'))&&(!AF.q||k.endsWith('Q'+AF.q)))rows.push({d,k});}));rows.sort((a,b)=>(a.d.name||'').localeCompare(b.d.name||'','vi'));return rows;}
+function adRows(){const rows=[];KALL.forEach(d=>Object.keys(d.periods||{}).forEach(k=>{if((!AF.y||k.startsWith(AF.y+'Q'))&&(!AF.q||k.endsWith('Q'+AF.q))){if(isSent(d.periods[k]))rows.push({d,k});}}));rows.sort((a,b)=>(a.d.name||'').localeCompare(b.d.name||'','vi'));return rows;}
 document.addEventListener('click',()=>{const d=document.querySelector('.dd');if(d)d.hidden=true;});
+function adDrafts(){const o=[];KALL.forEach(d=>Object.keys(d.periods||{}).forEach(k=>{if((!AF.y||k.startsWith(AF.y+'Q'))&&(!AF.q||k.endsWith('Q'+AF.q))&&!isSent(d.periods[k]))o.push({n:(d.periods[k].info||{}).name||d.name||'(chưa có tên)',k});}));return o;}
 function miniDetail(x){
  const p=x.d.periods[x.k],c=calc(p),tb=h('tbody');
  GT.forEach((g,gi)=>{tb.append(h('tr',{class:'g'},h('td',{colspan:9,text:'Tiêu chí chung – nhóm '+(gi+1)+': '+g.t}),h('td',{class:'n',text:c.gp[gi]+'/'+g.max})),h('tr',null,h('td',{colspan:10},h('span',{class:'hint',text:'Minh chứng: '}),evBox((p.ev||{})['g'+(gi+1)]||[],true))));});
@@ -650,7 +753,10 @@ function renderAd(){
  const ss=h('select',{onchange:e=>{ADS=e.target.value;renderAd();}},h('option',{value:'',text:'Mọi trạng thái'}),h('option',{value:'chua',text:'Chưa xếp loại'}),h('option',{value:'da',text:'Đã xếp loại'}),h('option',{value:'trung',text:'Chỉ bản trùng (cùng họ tên, cùng kỳ)'}));ss.value=ADS;
  const so=h('select',{onchange:e=>{ADO=e.target.value;renderAd();}},h('option',{value:'',text:'Sắp xếp theo tên'}),h('option',{value:'new',text:'Mới cập nhật trước'}));so.value=ADO;
  const dd=h('div',{class:'dd',hidden:true,onclick:e=>e.stopPropagation()},
-  h('button',{text:'⬇ Tải Excel (.xlsx) – 3 trang tính',onclick:()=>{dd.hidden=true;exportXlsx(rows,fn);}}),
+  h('button',{text:'⬇ Tải Excel (.xlsx) – 4 trang tính (có phụ lục)',onclick:()=>{dd.hidden=true;exportXlsx(rows,fn);}}),
+  h('button',{text:'⬇ Tải Word – bảng tổng hợp',onclick:()=>{dd.hidden=true;if(!rows.length){toast('Chưa có dữ liệu để xuất',1);return;}exportWord(fn,[{html:sumHTML(rows),land:true}],'Bảng tổng hợp');}}),
+  h('button',{text:'⬇ Tải Word – phụ lục bảng tính điểm của tất cả',onclick:()=>{dd.hidden=true;if(!rows.length){toast('Chưa có dữ liệu để xuất',1);return;}exportWord(fn.replace('tong-hop','phu-luc'),rows.map(x=>{const p=x.d.periods[x.k];return{html:phuLuc(p,calc(p)),land:true};}),'Phụ lục');}}),
+  h('button',{text:'⬇ Tải Word – Mẫu số 03 + phụ lục của tất cả',onclick:()=>{dd.hidden=true;if(!rows.length){toast('Chưa có dữ liệu để xuất',1);return;}exportWord(fn.replace('tong-hop','mau03'),rows.flatMap(x=>{const p=x.d.periods[x.k];return wParts(p,calc(p),x.d.periods,ratOf(x)||{});}),'Mẫu số 03');}}),
   h('button',{text:'⬇ Tải CSV',onclick:()=>{dd.hidden=true;csv(rows,fn);}}),
   h('button',{text:'⧉ Sao chép bảng để dán vào Google Sheets',onclick:()=>{dd.hidden=true;copySheet(rows);}}),
   h('a',{href:'https://sheets.new',target:'_blank',rel:'noopener',text:'↗ Mở Google Sheets mới (đăng nhập email cá nhân)'}));
@@ -671,12 +777,12 @@ function renderAd(){
   const sel=h('select',{onclick:e=>e.stopPropagation(),onchange:async e=>{try{await setRating(x,e.target.value);toast('Đã lưu xếp loại cho '+(p.info.name||x.d.name));renderAd();}catch(er){toast('Không lưu được xếp loại',1);}}},h('option',{value:'',text:'Chưa xếp loại'}),LV.map(l=>h('option',{value:l,text:l.replace(' nhiệm vụ','')})));sel.value=rt?rt.level:'';
   tb.append(h('tr',{class:'cl',style:dn>1?'background:#fff8e6':'',onclick:()=>{OPEN[id]=!op;renderAd();}},h('td',{class:'c',text:op?'▾':'▸'}),h('td',{class:'c',text:i+1}),h('td',null,p.info.name||x.d.name,dn>1?h('span',{class:'pill',style:'margin-left:6px;background:#fff3d6;color:#8a5a00',title:'Có '+dn+' bản cùng họ tên và cùng kỳ – giữ bản cập nhật mới nhất, xoá bản dư',text:'⚠ Trùng ×'+dn}):null),h('td',{text:p.info.unit||''}),h('td',{text:kp(x.k)}),h('td',{style:'white-space:nowrap'},h('b',{text:fmtDT(p.updated)}),h('div',{class:'hint',text:p.updated?ago(p.updated)+(p.updatedBy?' · '+p.updatedBy:''):'chưa có mốc thời gian'})),h('td',{class:'c',text:c.done?'✔':'…'}),h('td',{class:'n',text:fmt(c.A)}),...pad6td(c.ax.map(a=>h('td',{class:'n',text:a.na?'N/A':fmt(a.pts)}))),h('td',{class:'n',text:fmt(c.B)}),h('td',{class:'n',style:'font-weight:700',text:fmt(c.T)}),h('td',{text:au.name.replace(' nhiệm vụ','')+(p.sig?' ✍':'')}),h('td',{class:'c',text:o.n?'✔ '+o.n+' tệp':'Chưa có'}),h('td',null,sel),h('td',{style:'white-space:nowrap',onclick:e=>e.stopPropagation()},h('button',{class:'btn ghost sm',text:'Sửa',onclick:()=>adminEdit(x)}),' ',(window.KPI_PIN?h('button',{class:'btn ghost sm',title:'Đảng viên quên mã PIN',text:'Đặt lại PIN',onclick:()=>adminResetPin(x)}):null),' ',h('button',{class:'btn ghost sm',style:'color:var(--bad);border-color:var(--bad)',text:'Xoá',onclick:()=>adminDel(x)}))));
   if(op)tb.append(h('tr',null,h('td',{colspan:21,style:'background:var(--calc)'},miniDetail(x))));});
- if(!rows.length)tb.append(h('tr',null,h('td',{colspan:21,class:'c hint',text:ADERR?'Chưa tải được dữ liệu.':'Chưa có bản tự chấm nào phù hợp với bộ lọc đã chọn.'})));
+ if(!rows.length)tb.append(h('tr',null,h('td',{colspan:21,class:'c hint',text:ADERR?'Chưa tải được dữ liệu.':'Chưa có bản nào được đảng viên hoàn tất và gửi phù hợp với bộ lọc đã chọn.'})));
  root.append(h('div',{class:'card'},h('h2',{text:'Tổng hợp toàn đơn vị – danh sách đảng viên tự đánh giá'}),
   h('div',{class:'row',style:'margin-bottom:8px'},h('label',{class:'row'},'Năm ',ys),qs,sq,ss,so,h('button',{class:'btn ghost sm',text:'⟳ Làm mới',onclick:()=>{loadAdmin();toast('Đang tải lại dữ liệu…');}}),h('span',{class:'sp'}),h('div',{class:'menu'},mb,dd)),
   ADERR?h('p',{class:'warnp',text:'⚠ Không tải được dữ liệu từ máy chủ: '+ADERR+'. Kiểm tra mã quản trị trong Code.gs, đã triển khai phiên bản mới chưa, rồi bấm Làm mới.'}):h('p',{class:'hint',text:ADT?'Dữ liệu cập nhật lúc '+new Date(ADT).toLocaleTimeString('vi-VN')+' (tự làm mới mỗi 45 giây).':'Đang tải dữ liệu…'}),
-  nDup?h('p',{class:'warnp',text:'⚠ Phát hiện '+nDup+' trường hợp cùng họ tên và cùng kỳ nhưng có nhiều bản (thường do nhập khác mã PIN). Chọn “Chỉ bản trùng” ở ô bộ lọc, đối chiếu cột Cập nhật gần nhất rồi bấm Xoá bản dư.'}):null,bad?h('p',{class:'warnp',text:'Có '+bad+' bản dữ liệu bị lỗi, đã bỏ qua khi thống kê.'}):null,stat,
-  h('div',{class:'wrap'},h('table',{style:'min-width:1650px'},h('thead',null,h('tr',null,['','STT','Họ và tên','Đơn vị','Kỳ','Cập nhật gần nhất','Xong','A /30','T1','T2','T3','T4','T5','T6','B /70','Tổng','Tự xếp loại (✍ đã ký)','Minh chứng','Xếp loại duyệt (chọn để lưu)','Thao tác'].map(x=>h('th',{text:x})))),tb)),
+  nDup?h('p',{class:'warnp',text:'⚠ Phát hiện '+nDup+' trường hợp cùng họ tên và cùng kỳ nhưng có nhiều bản (thường do nhập khác mã PIN). Chọn “Chỉ bản trùng” ở ô bộ lọc, đối chiếu cột Cập nhật gần nhất rồi bấm Xoá bản dư.'}):null,bad?h('p',{class:'warnp',text:'Có '+bad+' bản dữ liệu bị lỗi, đã bỏ qua khi thống kê.'}):null,(()=>{const dr=adDrafts();return h('p',{class:'hint',text:'Bảng này chỉ hiện các bản đảng viên đã bấm “Hoàn tất & gửi”. '+(dr.length?'Còn '+dr.length+' bản nháp chưa gửi (đảng viên đang làm dở, chưa tính vào bảng): '+dr.slice(0,12).map(x=>x.n+' – '+kp(x.k)).join('; ')+(dr.length>12?'…':'')+'.':'Hiện không có bản nháp nào.')});})(),stat,
+  h('div',{class:'wrap adw'},h('table',{class:'adt',style:'min-width:1650px'},h('thead',null,h('tr',null,['','STT','Họ và tên','Đơn vị','Kỳ','Cập nhật gần nhất','Xong','A /30','T1','T2','T3','T4','T5','T6','B /70','Tổng','Tự xếp loại (✍ đã ký)','Minh chứng','Xếp loại duyệt (chọn để lưu)','Thao tác'].map(x=>h('th',{text:x})))),tb)),
   h('p',{class:'hint',text:'Bấm vào một dòng để xổ xuống bảng điểm cụ thể và minh chứng. Chọn mức ở cột cuối để duyệt xếp loại ngay. Mức xếp loại do cấp có thẩm quyền quyết định.'})));
 }
 function warnOrHint(a,l){return a>l?'warnp':'hint';}
@@ -692,7 +798,7 @@ function detail(x){
  m.append(h('div',{class:'box'},h('button',{class:'x close',text:'×',onclick:()=>m.remove()}),h('h2',{text:(p.info.name||x.d.name)+' – '+kl(x.k)}),
   h('div',{class:'row',style:'gap:20px'},h('span',null,'A: ',h('b',{text:fmt(c.A)+'/30'})),h('span',null,'B: ',h('b',{text:fmt(c.B)+'/70'})),h('span',null,'Tổng: ',h('b',{text:fmt(c.T)+'/100'})),h('span',null,'Tự xếp loại: ',h('b',{text:au.name}))),
   h('ul',null,au.why.map(w=>h('li',{text:w}))),
-  h('div',{class:'row'},h('button',{class:'btn ghost',text:'Xem trước, in Mẫu số 03 (kèm chữ ký)',onclick:()=>{m.remove();openPrint(p,c,x.d.periods,rt);}})),
+  h('div',{class:'row'},h('button',{class:'btn ghost',text:'Xem trước, in Mẫu số 03 (kèm chữ ký)',onclick:()=>{m.remove();openPrint(p,c,x.d.periods,rt);}}),h('button',{class:'btn ghost',text:'Phụ lục bảng tính điểm',onclick:()=>{m.remove();openPhuLuc(p,c);}}),h('button',{class:'btn ghost',text:'Tải Word (Mẫu 03 + Phụ lục)',onclick:()=>exportWord('Mau-so-03-va-phu-luc-'+safeN(p.info.name||'kpi'),wParts(p,c,x.d.periods,rt),'Mẫu số 03 và Phụ lục')})),
   h('h3',{text:'Xếp loại của quản trị'}),h('p',{class:'hint',text:'Chỉ xếp Hoàn thành xuất sắc khi từ 90 điểm, hoàn thành 100% nhiệm vụ đúng hạn, có ít nhất 30% nhiệm vụ vượt mức và đã khắc phục 100% hạn chế kỳ trước (Quy định 366, Điều 11). Không cộng dồn cơ học các quý; người đứng đầu không xếp cao hơn tập thể (HD 14).'}),
   h('div',{class:'row'},h('button',{class:'btn ghost sm',text:'Dùng mức hệ thống tính: '+au.name,onclick:()=>{lv.value=au.name;}})),
   h('label',{class:'f',style:'margin-top:8px'},'Mức xếp loại',lv),h('label',{class:'f',style:'margin-top:8px'},'Nhận xét',nt),h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',text:'Lưu xếp loại',onclick:ok}),del)));
