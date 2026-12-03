@@ -91,7 +91,7 @@ header.top{background:linear-gradient(135deg,#8f1115,#a4161a 55%,#c0262b);paddin
 .hero span,.hero em{display:block;width:100%;max-width:640px;margin:0 auto;text-align:center}
 nav .in{justify-content:center}
 @media (max-width:640px){.hero .lg{width:52px;height:52px}.hero small{max-width:92%}}
-.g6{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:6px 0}.g6 .w2{grid-column:span 2}
+.g6{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:6px 0}.g6 .w2{grid-column:span 2}.g6 .w3{grid-column:span 3}
 .tk{background:var(--calc);border-radius:8px;padding:10px;margin-bottom:10px}
 .chkrow{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}.chkrow input{width:18px;height:18px;margin-top:2px;accent-color:var(--red);flex:none}
 .big{font-size:22px;font-weight:800;padding:10px 14px;border-radius:8px;margin:8px 0;text-align:center}.big.lv0{background:#fde7e8;color:#a4161a}.big.lv1{background:#e3f4e8;color:#1b7a43}.big.lv2{background:#fff3d6;color:#8a5a00}.big.lv3{background:#eee;color:#b3261e}.big.tam{opacity:.6}
@@ -106,7 +106,7 @@ nav .in{justify-content:center}
 #pf table.t th{background:#eee}#pf table.t.s th,#pf table.t.s td{font-size:10px;padding:2px 3px}#pf tr.gr td{background:#f3f3f3;font-weight:700}
 #pf table.hd{width:100%;border-collapse:collapse}#pf table.hd td{border:0;vertical-align:top;padding:2px;color:#000}
 #pf .sg{width:46%;margin:10px 0 10px auto;text-align:center}#pf .sg img{height:70px;max-width:100%}
-#pf .pg.land{max-width:297mm}#pf .hint2{font-size:11px}@page land{size:A4 landscape;margin:12mm}
+#pf .pg.land{max-width:297mm}#pf .hint2{font-size:11px}#pf h3.sec{font-size:14px;margin:12px 0 4px;text-align:left}#pf p.cap{text-align:center;font-style:italic;margin:2px 0 8px}@page land{size:A4 landscape;margin:12mm}
 @media print{.pg.land{page:land;break-before:page}body.pfopen>*:not(#pf){display:none!important}#pf{position:static;background:#fff;padding:0;overflow:visible}#pf .noprint{display:none}#pf .pg{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:14mm}tr{break-inside:avoid}}
 
 .axis{border:1px solid var(--red);border-left:8px solid var(--red);border-radius:10px;padding:12px;margin:0 0 18px;background:var(--card);box-shadow:0 3px 10px rgba(122,0,0,.12)}
@@ -309,7 +309,7 @@ function rate(r,c,per){
 let EDT=null,db=null,U=null,uid=null,who=null,isAdmin=false,MY={periods:{}},RT={periods:{}},S,R,tm,KALL=[],RALL={},SIG=null;
 const now=new Date(),Y0=String(now.getFullYear()),Q0=String(Math.ceil((now.getMonth()+1)/3));
 const newS=(y,q)=>({v:2,ax6:1,kind:'ldql',kindMode:'auto',kd:{},year:y,quarter:q,info:{name:(who&&who.name)||'',dob:'',partyRole:'',govRole:'',unionRole:'',unit:'',org:'',place:''},a:{},an:{},na:{},mx:{},ax:{1:[],2:[],3:[],4:[],5:[],6:[]},ev:{},flags:{},dx:''});
-const newTask=()=>({tc:'',name:'',prod:'',td:'',plan:'1',coef:'1',done:'0',qa:'',ta:'',la:'',muc:'',note:'',qn:'',tn:'',ln:'',ev:[]});
+const newTask=()=>({tc:'',name:'',prod:'',td:'',plan:'1',coef:'1',done:'0',qa:'',ta:'',la:'',muc:'',note:'',cap:'',kho:'',an:'',qn:'',tn:'',ln:'',ev:[]});
 const key=()=>S.year+'Q'+S.quarter;
 function pick(y,q){const had=MY.periods[y+'Q'+q],pk=S&&S.kind,pi=S&&S.info;S=had||newS(y,q);if(!had&&pk)S.kind=pk;if(!had&&pi){S.info=JSON.parse(JSON.stringify(pi));S.kindMode=(MY.periods&&S.kindMode)||'auto';}S.kind=S.kind||'ldql';S.kd=S.kd||{};S.kindMode=S.kindMode||'auto';{const wk=wantKind();if(wk!==S.kind)S.kind=wk;}mig6(S);setKind(S.kind);S.info=S.info||{};S.flags=S.flags||{};S.mx=S.mx||{};S.an=S.an||{};S.ax=S.ax||{};AX.forEach(m=>{S.ax[m[0]]=S.ax[m[0]]||[];});S.ev=S.ev||{};S.na=S.na||{};S.a=S.a||{};render();}
 const isSent=p=>!!p&&(p.sent>0||(p.sent===undefined&&calc(p).done));
@@ -426,9 +426,9 @@ function render(){
    
    const ln=h('div',{class:'hint'});R.tk[id+'-'+ti]=ln;
    list.append(h('div',{class:'tk'},h('div',{class:'row'},h('b',{text:'Nhiệm vụ '+(ti+1)}),h('span',{class:'sp'}),h('button',{class:'x',title:'Xóa nhiệm vụ',text:'×',onclick:()=>{ts.splice(ti,1);dirty();render();}})),
-    h('div',{class:'g6'},T('name','Nhiệm vụ / sản phẩm công việc','VD: Báo cáo chuyên đề','w2'),T('prod','Sản phẩm','Báo cáo, tờ trình…'),T('td','Tiến độ yêu cầu','Hằng quý…')),
-    h('div',{class:'g6'},I('plan','Số lượng kế hoạch'),h('label',{class:'f'},'Hệ số quy đổi',cf),I('done','A – SL hoàn thành'),I('qa','B – Chất lượng (thực tế)','= SL'),I('ta','C – Tiến độ (thực tế)','= SL'),I('la','D – Lãnh đạo, chỉ đạo (thực tế)','= SL')),
-    h('div',{class:'g6'},h('label',{class:'f w2'},'Mức độ đáp ứng',mc),T('note','Ghi chú','','w2')),h('div',{class:'g6'},T('qn','Lý do B (chất lượng) – hiện ở phụ lục','VD: phải sửa đổi 1 lần','w2'),T('tn','Lý do C (tiến độ)','VD: chậm tiến độ','w2'),T('ln','Lý do D (lãnh đạo, chỉ đạo)','VD: chưa tốt','w2')),ln,evBox(t.ev,false,'Trục '+id+' - '+(t.name||'Nhiệm vụ '+(ti+1)))));
+    h('div',{class:'hint',style:'font-weight:600;margin-top:4px'},'① Danh mục sản phẩm/công việc (Bảng 1 của phụ lục)'),h('div',{class:'g6'},T('name','Nhiệm vụ / sản phẩm công việc','VD: Báo cáo chuyên đề','w2'),T('cap','Cấp trình','VD: Lãnh đạo Ban, Bộ Chính trị','w2'),T('prod','Sản phẩm','Báo cáo, tờ trình…')),h('div',{class:'g6'},T('kho','Độ khó, mới, phức tạp; phạm vi tác động','VD: Thường xuyên, nhiệm vụ chủ yếu là thống kê','w3'),T('td','Tiến độ yêu cầu','Hằng quý…'),T('note','Ghi chú','VD: Công việc chuẩn','w2')),
+    h('div',{class:'hint',style:'font-weight:600;margin-top:4px'},'② Hệ số quy đổi (= điểm chấm công việc ÷ 100) và kết quả thực hiện (Bảng 2 – Tính điểm)'),h('div',{class:'g6'},I('plan','Số lượng kế hoạch'),h('label',{class:'f'},'Hệ số quy đổi',cf),I('done','A – SL hoàn thành'),I('qa','B – Chất lượng (thực tế)','= SL'),I('ta','C – Tiến độ (thực tế)','= SL'),I('la','D – Lãnh đạo, chỉ đạo (thực tế)','= SL')),
+    h('div',{class:'g6'},h('label',{class:'f w2'},'Mức độ đáp ứng',mc),T('an','Lý do A (số lượng) – hiện ở phụ lục','VD: thiếu','w2')),h('div',{class:'g6'},T('qn','Lý do B (chất lượng)','VD: phải sửa đổi 1-2 lần','w2'),T('tn','Lý do C (tiến độ)','VD: chậm tiến độ','w2'),T('ln','Lý do D (lãnh đạo, chỉ đạo)','VD: đv trực thuộc KHT NV','w2')),ln,evBox(t.ev,false,'Trục '+id+' - '+(t.name||'Nhiệm vụ '+(ti+1)))));
   });
   const mxi=h('input',{type:'text',inputmode:'decimal',style:'width:64px',value:bl(S.mx[id])?'':S.mx[id],placeholder:String(m[2]),oninput:e=>{S.mx[id]=e.target.value;dirty();}});
   box.append(h('header',null,h('h3',null,'Trục '+id+'. '+m[1].replace(/\s*\(Trục \d\)$/,''),h('small',{text:'Điểm tối đa mặc định (Mẫu số 03): '+m[2]})),h('div',{class:'row'},rf.pts,h('label',{class:'f',style:'flex-direction:row;align-items:center;gap:4px'},'Điểm tối đa',mxi),h('label',{class:'chk hint'},h('input',{type:'checkbox',checked:!!S.na[id],onchange:e=>{S.na[id]=e.target.checked;box.classList.toggle('na',e.target.checked);dirty();}}),'Không áp dụng'))),
@@ -454,7 +454,7 @@ function render(){
  root.append(R.auto);
  /* Chữ ký */
  root.append(sigCard(),sendCard());
- R.rate=h('div',{class:'card'});root.append(R.rate,h('div',{class:'row'},h('button',{class:'btn',text:'Xem trước, in hoặc lưu PDF Mẫu số 03',onclick:()=>openPrint(S,calc(S),MY.periods,RT.periods&&RT.periods[key()])}),h('button',{class:'btn ghost',text:'Xem, in Phụ lục bảng tính điểm (tập thể, cá nhân)',onclick:()=>openPhuLuc(S,calc(S))}),h('button',{class:'btn ghost',text:'Tải Word (Mẫu 03 + Phụ lục)',onclick:()=>exportWord('Mau-so-03-va-phu-luc-'+safeN(S.info.name||'kpi'),wParts(S,calc(S),MY.periods,RT.periods&&RT.periods[key()]),'Mẫu số 03 và Phụ lục')}),h('button',{class:'btn ghost',text:'Lưu ngay',onclick:e=>saveNow(e.currentTarget)}),h('button',{class:'btn ghost',text:'Tải Excel của tôi',onclick:()=>exportXlsx([{d:{uid,name:S.info.name,periods:{[key()]:S}},k:key()}],'kpi-cua-toi')}),h('span',{class:'hint',id:'sn'})));
+ R.rate=h('div',{class:'card'});root.append(R.rate,h('div',{class:'row'},h('button',{class:'btn',text:'Xem trước, in hoặc lưu PDF Mẫu số 03',onclick:()=>openPrint(S,calc(S),MY.periods,RT.periods&&RT.periods[key()])}),h('button',{class:'btn ghost',text:'Xem, in Phụ lục (Danh mục sản phẩm + Bảng tính điểm)',onclick:()=>openPhuLuc(S,calc(S))}),h('button',{class:'btn ghost',text:'Tải Word (Mẫu 03 + Phụ lục)',onclick:()=>exportWord('Mau-so-03-va-phu-luc-'+safeN(S.info.name||'kpi'),wParts(S,calc(S),MY.periods,RT.periods&&RT.periods[key()]),'Mẫu số 03 và Phụ lục')}),h('button',{class:'btn ghost',text:'Lưu ngay',onclick:e=>saveNow(e.currentTarget)}),h('button',{class:'btn ghost',text:'Tải Excel của tôi',onclick:()=>exportXlsx([{d:{uid,name:S.info.name,periods:{[key()]:S}},k:key()}],'kpi-cua-toi')}),h('span',{class:'hint',id:'sn'})));
  root.append(histCard());
  upd();showRate();
 }
@@ -589,14 +589,15 @@ function phuLuc(r,c){
  setKind(r.kind);
  const I=r.info||{},isY=String(r.quarter)==='0',qt=isY?'Năm '+esc(r.year):'Quý '+esc(r.quarter)+', năm '+esc(r.year);
  const d=r.signedAt?new Date(r.signedAt):new Date(),P=plData(r,c),td=(x,cl)=>'<td class="'+(cl||'c')+'">'+x+'</td>',cn=(v,n)=>fmt(v)+(String(n||'').trim()?' ('+esc(String(n).trim())+')':'');
- let rows='';
+ let rows='',rows1='',n=0;const q2=v=>(Number.isInteger(+v)&&+v>=0&&+v<10)?'0'+(+v):fmt(v);
  c.ax.forEach((a,i)=>{if(a.na)return;const ts=((r.ax||{})[a.id]||[]);
-  rows+='<tr class="gr"><td colspan="15">Trục '+a.id+' – '+esc(AX[i][1])+' (tối đa '+fmt(a.eff)+' điểm)</td></tr>';
-  if(!a.has){rows+='<tr><td colspan="15"><i>Chưa có nhiệm vụ trong trục này (0 điểm).</i></td></tr>';return;}
-  ts.forEach((t,j)=>{const x=a.rows[j];rows+='<tr>'+td(j+1)+td(esc(t.name||''),'')+td(esc(t.prod||''),'')+td(fmt(x.p))+td(esc(t.td||''),'')+td(fmt(x.c))+td(fmt(x.P))+td(fmt(x.d))+td(fmt(x.Sa))+td(cn(x.qa,t.qn))+td(fmt(x.Sb))+td(cn(x.ta,t.tn))+td(fmt(x.Sc))+td(cn(x.la,t.ln))+td(fmt(x.Sd))+'</tr>';});
+  rows+='<tr class="gr"><td colspan="15">Trục '+a.id+' – '+esc(AX[i][1])+' (tối đa '+fmt(a.eff)+' điểm)</td></tr>';rows1+='<tr class="gr"><td colspan="10">Trục '+a.id+' – '+esc(AX[i][1])+'</td></tr>';
+  if(!a.has){rows+='<tr><td colspan="15"><i>Chưa có nhiệm vụ trong trục này (0 điểm).</i></td></tr>';rows1+='<tr><td colspan="10"><i>Chưa có nhiệm vụ trong trục này.</i></td></tr>';return;}
+  ts.forEach((t,j)=>{const x=a.rows[j];n++;rows1+='<tr>'+td(n)+td(esc(t.name||''),'')+td(esc(t.cap||''),'')+td(esc(t.kho||''),'')+td(esc(t.prod||''),'')+td(q2(x.p))+td(esc(t.td||''),'')+td(esc(t.note||''),'')+td(fmt(Math.round(x.c*10000)/100))+td(fmt(x.c))+'</tr>';rows+='<tr>'+td(n)+td(esc(t.name||''),'')+td(esc(t.prod||''),'')+td(fmt(x.p))+td(esc(t.td||''),'')+td(fmt(x.c))+td(fmt(x.P))+td(cn(x.d,t.an))+td(fmt(x.Sa))+td(cn(x.qa,t.qn))+td(fmt(x.Sb))+td(cn(x.ta,t.tn))+td(fmt(x.Sc))+td(cn(x.la,t.ln))+td(fmt(x.Sd))+'</tr>';});
   rows+='<tr class="gr"><td></td><td colspan="5">Tổng trục '+a.id+'</td>'+td(fmt(a.P))+td('')+td(fmt(a.Sa))+td('')+td(fmt(a.Sb))+td('')+td(fmt(a.Sc))+td('')+td(fmt(a.Sd))+'</tr>';});
  const tP=P.act.reduce((s,a)=>s+a.P,0),tA=P.act.reduce((s,a)=>s+a.Sa,0),tB=P.act.reduce((s,a)=>s+a.Sb,0),tC=P.act.reduce((s,a)=>s+a.Sc,0),tD=P.act.reduce((s,a)=>s+a.Sd,0);
  rows+='<tr class="gr"><td></td><td colspan="5">TỔNG CỘNG</td>'+td(fmt(tP))+td('')+td(fmt(tA))+td('')+td(fmt(tB))+td('')+td(fmt(tC))+td('')+td(fmt(tD))+'</tr>';
+ const head1='<thead><tr><th>TT</th><th>Nhiệm vụ theo '+(isY?'năm':'quý')+'</th><th>Cấp trình</th><th>Độ khó, mới, phức tạp; phạm vi tác động</th><th>Sản phẩm</th><th>Số lượng</th><th>Tiến độ</th><th>Ghi chú</th><th>Điểm chấm công việc</th><th>Hệ số quy đổi</th></tr></thead>';
  const head='<thead><tr><th rowspan="3">TT</th><th colspan="6">NHIỆM VỤ ĐỀ RA THEO KẾ HOẠCH</th><th colspan="8">THỰC TẾ TRIỂN KHAI</th></tr>'
   +'<tr><th rowspan="2">Nhiệm vụ</th><th rowspan="2">Sản phẩm</th><th rowspan="2">Số lượng</th><th rowspan="2">Tiến độ</th><th rowspan="2">Hệ số quy đổi</th><th rowspan="2">Số lượng quy đổi</th>'
   +'<th colspan="2">KPI (Số lượng) – A</th><th colspan="2">KPI (Chất lượng) – B</th><th colspan="2">KPI (Tiến độ) – C</th><th colspan="2">Lãnh đạo, chỉ đạo, điều hành – D</th></tr>'
@@ -611,9 +612,9 @@ function phuLuc(r,c){
   +'<p class="hint2"><i>Ghi chú: Số lượng quy đổi (cột 8) = min(thực tế; kế hoạch) × hệ số; các cột 10, 12, 14 = thực tế × hệ số. Cột chất lượng, tiến độ, lãnh đạo chỉ đạo để trống thì lấy bằng số lượng thực tế hoàn thành.</i></p>';
  const sg='<div class="sg"><i>'+esc(I.place||'……')+', ngày '+d.getDate()+' tháng '+(d.getMonth()+1)+' năm '+d.getFullYear()+'</i><br><b>NGƯỜI LẬP BẢNG</b><br><i>(Ký, ghi rõ họ tên)</i><br>'+(r.sig?'<img src="'+esc(r.sig)+'" alt="Chữ ký">':'<div style="height:70px"></div>')+'<br><b>'+esc(I.name||'')+'</b></div>';
  return '<div class="pg land"><table class="hd"><tr><td style="width:48%;text-align:center"><b>'+esc((I.dangbo||'ĐẢNG ỦY/CƠ QUAN, ĐƠN VỊ ……').toUpperCase())+'</b><br><b>'+esc((I.org||'CHI BỘ ……').toUpperCase())+'</b></td><td style="text-align:center"><b>ĐẢNG CỘNG SẢN VIỆT NAM</b><br><i>'+esc(I.place||'……')+', ngày '+d.getDate()+' tháng '+(d.getMonth()+1)+' năm '+d.getFullYear()+'</i></td></tr></table>'
-  +'<h2 class="tt">PHỤ LỤC BẢNG TÍNH ĐIỂM CỦA TẬP THỂ, CÁ NHÂN</h2><p class="c"><b>'+qt+'</b></p>'
+  +'<h2 class="tt">PHỤ LỤC<br>DANH MỤC SẢN PHẨM/CÔNG VIỆC VÀ BẢNG TÍNH ĐIỂM CỦA TẬP THỂ, CÁ NHÂN</h2><p class="c"><b>'+qt+'</b></p>'
   +'<p>Họ và tên (cá nhân/người đại diện tập thể): <b>'+esc(I.name||'……………')+'</b> &nbsp; Đơn vị: '+esc(I.unit||'……………')+(I.org?' &nbsp; Chi bộ: '+esc(I.org):'')+'</p>'
-  +'<table class="t s">'+head+'<tbody>'+rows+'</tbody></table>'+sy+sg+'</div>';
+  +'<h3 class="sec">1. Xây dựng Danh mục sản phẩm/công việc</h3><table class="t s">'+head1+'<tbody>'+rows1+'</tbody></table><p class="cap">Bảng 1. Danh mục sản phẩm/công việc</p><h3 class="sec">2. Tính điểm</h3><table class="t s">'+head+'<tbody>'+rows+'</tbody></table><p class="cap">Bảng 2. Bảng tính điểm</p>'+sy+sg+'</div>';
 }
 function openPhuLuc(r,c){
  const old=$('#pf');if(old)old.remove();
@@ -629,7 +630,7 @@ function wordHTML(parts,title){
  +'@page SP{size:595.3pt 841.9pt;margin:50pt 45pt 50pt 60pt}@page SL{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:45pt 45pt 45pt 45pt}div.SP{page:SP}div.SL{page:SL}'
  +'body{font-family:"Times New Roman",serif;font-size:13pt}p{margin:3pt 0}table{border-collapse:collapse}table.hd{width:100%}table.hd td{border:none;font-size:12pt}'
  +'table.t{width:100%}table.t td,table.t th{border:1px solid #000;padding:2pt 4pt;font-size:11pt;vertical-align:top}table.t th{background:#e8e8e8}table.s td,table.s th{font-size:9pt;padding:1pt 3pt}tr.gr td{background:#f0f0f0;font-weight:bold}'
- +'.c{text-align:center}h2.tt{text-align:center;font-size:15pt;margin:12pt 0 2pt}h3{text-align:center}.sg{width:45%;margin-left:55%;text-align:center}.hint2{font-size:10pt}'
+ +'.c{text-align:center}h2.tt{text-align:center;font-size:15pt;margin:12pt 0 2pt}h3{text-align:center}h3.sec{text-align:left;font-size:13pt}p.cap{text-align:center;font-style:italic}.sg{width:45%;margin-left:55%;text-align:center}.hint2{font-size:10pt}'
  +'</style></head><body>'+body+'</body></html>';
 }
 async function exportWord(name,parts,title){await saveFile(name+'.doc',new Blob(['﻿'+wordHTML(parts,title)],{type:'application/msword'}));}
@@ -657,15 +658,16 @@ function tables(rows){
   c.ax.forEach(a=>{const ts=(p.ax||{})[a.id]||[];ts.forEach((t,j)=>{const w=a.rows[j],ev=t.ev||[];s2.push([nm,kp(x.k),'Trục '+a.id,t.name||'',t.prod||'',t.td||'',w.p,w.c,r2(w.P),w.d,r2(w.Sa),w.qa,r2(w.Sb),w.ta,r2(w.Sc),w.la,r2(w.Sd),t.muc?MUC[+t.muc]:'',t.note||'',ev.length,ev.map(f=>f.name).join('; ')]);});
    if(a.has)s2.push([nm,kp(x.k),'Trục '+a.id,'TỔNG TRỤC – KPI '+pct(a.kpi)+' ⇒ '+fmt(a.pts)+'/'+fmt(a.eff)+' điểm','','','','',r2(a.P),'',r2(a.Sa),'',r2(a.Sb),'',r2(a.Sc),'',r2(a.Sd),'','','','']);});
   setKind(p.kind);IT.forEach(it=>{const v=av((p.a||{})[it[0]]);s3.push([nm,kp(x.k),it[0],it[2],v===1?'X':'',v===2?'X':'',it[1],v===1?it[1]:0,(p.an||{})[it[0]]||'']);});});
+ const s5=[['Họ và tên','Kỳ','Trục','TT','Nhiệm vụ theo kỳ','Cấp trình','Độ khó, mới, phức tạp; phạm vi tác động','Sản phẩm','Số lượng','Tiến độ','Ghi chú','Điểm chấm công việc','Hệ số quy đổi']];
  const s4=[['Họ và tên','Kỳ','Trục','TT','Nhiệm vụ','Sản phẩm','Số lượng','Tiến độ','Hệ số quy đổi','Số lượng quy đổi','A thực tế','A quy đổi','B thực tế','B quy đổi','C thực tế','C quy đổi','D thực tế','D quy đổi','Ghi chú / KPI']];
  rows.forEach(x=>{const p=x.d.periods[x.k],c=calc(p),nm=p.info.name||x.d.name||'',P=plData(p,c);
-  c.ax.forEach(a=>{if(a.na||!a.has)return;((p.ax||{})[a.id]||[]).forEach((t,j)=>{const w=a.rows[j];s4.push([nm,kp(x.k),'Trục '+a.id,j+1,t.name||'',t.prod||'',w.p,t.td||'',w.c,r2(w.P),w.d,r2(w.Sa),w.qa+(t.qn?' ('+t.qn+')':''),r2(w.Sb),w.ta+(t.tn?' ('+t.tn+')':''),r2(w.Sc),w.la+(t.ln?' ('+t.ln+')':''),r2(w.Sd),'']);});
+  c.ax.forEach(a=>{if(a.na||!a.has)return;((p.ax||{})[a.id]||[]).forEach((t,j)=>{const w=a.rows[j];s5.push([nm,kp(x.k),'Trục '+a.id,j+1,t.name||'',t.cap||'',t.kho||'',t.prod||'',w.p,t.td||'',t.note||'',Math.round(w.c*10000)/100,w.c]);s4.push([nm,kp(x.k),'Trục '+a.id,j+1,t.name||'',t.prod||'',w.p,t.td||'',w.c,r2(w.P),w.d+(t.an?' ('+t.an+')':''),r2(w.Sa),w.qa+(t.qn?' ('+t.qn+')':''),r2(w.Sb),w.ta+(t.tn?' ('+t.tn+')':''),r2(w.Sc),w.la+(t.ln?' ('+t.ln+')':''),r2(w.Sd),'']);});
    s4.push([nm,kp(x.k),'Trục '+a.id,'','Tổng trục','','','','',r2(a.P),'',r2(a.Sa),'',r2(a.Sb),'',r2(a.Sc),'',r2(a.Sd),'A '+pct(a.A)+'; B '+pct(a.B)+'; C '+pct(a.C)+'; D '+pct(a.D)+' ⇒ KPI '+pct(a.kpi)+' ⇒ '+fmt(a.pts)+'/'+fmt(a.eff)+' điểm']);});
   s4.push([nm,kp(x.k),'TỔNG','','Tổng điểm = '+fmt(c.A)+' + (KPI '+pct(P.kpi)+' × 70) = '+fmt(c.T),'','','','','','','','','','','','','','A '+pct(P.Aw)+'; B '+pct(P.Bw)+'; C '+pct(P.Cw)+'; D '+pct(P.Dw)+' ⇒ KPI '+pct(P.kpi)]);});
- return{s1,s2,s3,s4};
+ return{s1,s2,s3,s4,s5};
 }
 function buildBook(rows){const T=tables(rows),wb=XLSX.utils.book_new();
- [['Tổng hợp',T.s1],['Bảng điểm KPI chi tiết',T.s2],['Tiêu chí chung',T.s3],['Phụ lục bảng tính điểm',T.s4]].forEach(([n,a])=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map((_,j)=>({wch:j===1||j===3?32:16}));XLSX.utils.book_append_sheet(wb,ws,n);});
+ [['Tổng hợp',T.s1],['Bảng điểm KPI chi tiết',T.s2],['Tiêu chí chung',T.s3],['Phụ lục - Danh mục sản phẩm',T.s5],['Phụ lục - Bảng tính điểm',T.s4]].forEach(([n,a])=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map((_,j)=>({wch:j===1||j===3?32:16}));XLSX.utils.book_append_sheet(wb,ws,n);});
  return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
 async function saveFile(name,blob){
  let dl=null;try{dl=await claude.use('downloads');}catch(e){}
@@ -804,7 +806,7 @@ function detail(x){
  m.append(h('div',{class:'box'},h('button',{class:'x close',text:'×',onclick:()=>m.remove()}),h('h2',{text:(p.info.name||x.d.name)+' – '+kl(x.k)}),
   h('div',{class:'row',style:'gap:20px'},h('span',null,'A: ',h('b',{text:fmt(c.A)+'/30'})),h('span',null,'B: ',h('b',{text:fmt(c.B)+'/70'})),h('span',null,'Tổng: ',h('b',{text:fmt(c.T)+'/100'})),h('span',null,'Tự xếp loại: ',h('b',{text:au.name}))),
   h('ul',null,au.why.map(w=>h('li',{text:w}))),
-  h('div',{class:'row'},h('button',{class:'btn ghost',text:'Xem trước, in Mẫu số 03 (kèm chữ ký)',onclick:async()=>{await fillSig(x);m.remove();openPrint(p,c,x.d.periods,rt);}}),h('button',{class:'btn ghost',text:'Phụ lục bảng tính điểm',onclick:async()=>{await fillSig(x);m.remove();openPhuLuc(p,c);}}),h('button',{class:'btn ghost',text:'Tải Word (Mẫu 03 + Phụ lục)',onclick:()=>exportWord('Mau-so-03-va-phu-luc-'+safeN(p.info.name||'kpi'),wParts(p,c,x.d.periods,rt),'Mẫu số 03 và Phụ lục')})),
+  h('div',{class:'row'},h('button',{class:'btn ghost',text:'Xem trước, in Mẫu số 03 (kèm chữ ký)',onclick:async()=>{await fillSig(x);m.remove();openPrint(p,c,x.d.periods,rt);}}),h('button',{class:'btn ghost',text:'Phụ lục (Danh mục + Tính điểm)',onclick:async()=>{await fillSig(x);m.remove();openPhuLuc(p,c);}}),h('button',{class:'btn ghost',text:'Tải Word (Mẫu 03 + Phụ lục)',onclick:()=>exportWord('Mau-so-03-va-phu-luc-'+safeN(p.info.name||'kpi'),wParts(p,c,x.d.periods,rt),'Mẫu số 03 và Phụ lục')})),
   h('h3',{text:'Xếp loại của quản trị'}),h('p',{class:'hint',text:'Chỉ xếp Hoàn thành xuất sắc khi từ 90 điểm, hoàn thành 100% nhiệm vụ đúng hạn, có ít nhất 30% nhiệm vụ vượt mức và đã khắc phục 100% hạn chế kỳ trước (Quy định 366, Điều 11). Không cộng dồn cơ học các quý; người đứng đầu không xếp cao hơn tập thể (HD 14).'}),
   h('div',{class:'row'},h('button',{class:'btn ghost sm',text:'Dùng mức hệ thống tính: '+au.name,onclick:()=>{lv.value=au.name;}})),
   h('label',{class:'f',style:'margin-top:8px'},'Mức xếp loại',lv),h('label',{class:'f',style:'margin-top:8px'},'Nhận xét',nt),h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',text:'Lưu xếp loại',onclick:ok}),del)));
