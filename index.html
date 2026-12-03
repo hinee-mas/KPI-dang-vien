@@ -493,20 +493,21 @@ function sendCard(){
   if(R.chip){R.chip.className='banner'+(sent?'':' warn');R.chip.textContent=sent?'✔ Bản '+kp(key())+' đã gửi lúc '+fmtDT(S.sent||S.updated)+'.':'✎ Bản '+kp(key())+' đang là BẢN NHÁP – quản trị chưa thấy. Làm xong hãy kéo xuống cuối trang bấm “Hoàn tất & gửi”.';}};
  btn.onclick=async()=>{if(need().length)return;
   if(!arm2){arm2=true;btn.textContent='Bấm lần nữa để XÁC NHẬN GỬI (đảm bảo đã xong)';clearTimeout(tt);tt=setTimeout(()=>{arm2=false;btn.textContent='Hoàn tất & gửi cho quản trị';},5000);return;}
-  clearTimeout(tm);S.sent=Date.now();btn.disabled=true;const ok=await save();
+  clearTimeout(tm);S.sent=Date.now();btn.disabled=true;let ok=await save();
+  if(ok&&db&&uid){try{const sv=await db.doc('kpi/'+uid).get(),pp=sv.exists?((sv.data().periods||{})[key()]||{}):{};if(!(pp.sent>0))ok=false;}catch(e){ok=false;}}
   if(ok){toast((db&&uid)?'✔ Đã gửi bản đánh giá cho quản trị lúc '+new Date().toLocaleTimeString('vi-VN'):'✔ Đã đánh dấu hoàn tất (đang chạy riêng lẻ, chưa nộp lên hệ thống)',0,'ok');}
   else{S.sent=0;toast('Chưa gửi được. Kiểm tra kết nối mạng rồi thử lại.',1);}paint();};
  back.onclick=async()=>{clearTimeout(tm);S.sent=0;await save();toast('Đã rút về bản nháp. Quản trị không còn thấy bản này.');paint();};
  R.send=paint;paint();return box;
 }
 function sigCard(){
- const W=420,H=130,cv=h('canvas',{width:W,height:H,class:'sigcv'}),ctx=cv.getContext('2d');
+ const W=420,H=130,cv=h('canvas',{width:W,height:H,class:'sigcv',style:'touch-action:none'}),ctx=cv.getContext('2d');
  ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';
  if(S.sig){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,W,H);im.src=S.sig;}
- let dr=false;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
- cv.addEventListener('pointerdown',e=>{dr=true;try{cv.setPointerCapture(e.pointerId);}catch(x){}const p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+.1,p[1]+.1);ctx.stroke();e.preventDefault();});
- cv.addEventListener('pointermove',e=>{if(!dr)return;const p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke();});
- const end=()=>{if(!dr)return;dr=false;S.sig=cv.toDataURL('image/png');S.signedAt=Date.now();dirty();};
+ let dr=false,mv=false;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
+ cv.addEventListener('pointerdown',e=>{dr=true;mv=false;try{cv.setPointerCapture(e.pointerId);}catch(x){}const p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+.1,p[1]+.1);ctx.stroke();e.preventDefault();});
+ cv.addEventListener('pointermove',e=>{if(!dr)return;mv=true;const p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke();});
+ const end=ev=>{if(!dr)return;dr=false;if(!mv&&ev&&ev.type==='pointercancel'){if(S.sig){const im=new Image();im.onload=()=>{ctx.clearRect(0,0,W,H);ctx.drawImage(im,0,0,W,H);};im.src=S.sig;}else ctx.clearRect(0,0,W,H);return;}S.sig=cv.toDataURL('image/png');S.signedAt=Date.now();dirty();};
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  const file=h('input',{type:'file',accept:'image/*',hidden:true,onchange:e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{ctx.clearRect(0,0,W,H);const k=Math.min(W/im.width,H/im.height);ctx.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);S.sig=cv.toDataURL('image/png');S.signedAt=Date.now();dirty();};im.src=URL.createObjectURL(f);}});
  return h('div',{class:'card'},h('h2',{text:'Cá nhân tự đánh giá – ký tên'}),h('p',{class:'hint',text:'Ký trực tiếp bằng ngón tay hoặc chuột vào khung bên dưới (hoặc tải ảnh chữ ký). Chữ ký được lưu cùng bản chấm và in vào Mẫu số 03. Sau khi ký vẫn có thể in, ký tay lên bản giấy.'}),
