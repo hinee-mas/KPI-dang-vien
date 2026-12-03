@@ -178,19 +178,23 @@ window.KPI_API='https://script.google.com/macros/s/AKfycbzby3vjNF7DhJVbT3dOOj763
    catch(e){msg.textContent=(e&&e.message)||'Không đổi được mã PIN.';g('c_b').disabled=false;}};
   document.body.append(m);
  }
- const ensure=async()=>{if(!gp)gp=gate().then(s=>{sess=s;const b=document.createElement('button');b.className='btn ghost sm';b.style.cssText='color:#fff;border-color:#fff;margin-top:4px';b.textContent='Đăng xuất';b.onclick=()=>{sessionStorage.removeItem('kpi_sess');location.reload();};const b2=document.createElement('button');b2.className='btn ghost sm';b2.style.cssText='color:#fff;border-color:#fff;margin:4px 0 0 6px';b2.textContent='Đổi mã PIN';b2.onclick=changePin;const hr=document.querySelector('.hero');if(hr){hr.append(b);hr.append(b2);}});await gp;};
+ const ensure=async()=>{if(!gp)gp=gate().then(s=>{sess=s;const b=document.createElement('button');b.className='btn ghost sm';b.style.cssText='color:#fff;border-color:#fff;margin-top:4px';b.textContent='Đăng xuất';b.onclick=()=>{sessionStorage.removeItem('kpi_sess');sessionStorage.removeItem('kpi_lc');location.reload();};const b2=document.createElement('button');b2.className='btn ghost sm';b2.style.cssText='color:#fff;border-color:#fff;margin:4px 0 0 6px';b2.textContent='Đổi mã PIN';b2.onclick=changePin;const hr=document.querySelector('.hero');if(hr){hr.append(b);hr.append(b2);}});await gp;};
  const U={id:async()=>sess.uid,me:async()=>({id:sess.uid,name:sess.name,isOwner:sess.admin,canEdit:sess.admin}),canEdit:async()=>sess.admin,isOwner:async()=>sess.admin};
  const snap=(id,d)=>({id,exists:d!=null,data:()=>d==null?undefined:d});
- let lc=null,lct=0;const list=async()=>{if(lc&&Date.now()-lct<3000)return lc;lc=await post({action:'list',adminPin:sess.adminPin});lct=Date.now();return lc;};
+ let lc=null,lct=0,lp=null;const list=()=>{if(lc&&Date.now()-lct<3000)return Promise.resolve(lc);if(lp)return lp;lp=post({action:'list',adminPin:sess.adminPin}).then(r=>{lc=r;lct=Date.now();return r;}).finally(()=>{lp=null;});return lp;};
  const sums=d=>{const o={};Object.keys(d.periods||{}).forEach(k=>{const p=d.periods[k],c=calc(p);o[k]=[p.info.name||d.name||'',p.info.unit||'',p.info.partyRole||'',c.A,...pad6(c.ax.map(a=>a.na?'N/A':r2(a.pts))),c.B,c.T,evN(p)];});return o;};
- const poll=(f,ms)=>{let on=true;f(()=>on);const t=setInterval(()=>f(()=>on),ms);return()=>{on=false;clearInterval(t);};};
+ const poll=(f,ms)=>{let on=true;f(()=>on);const t=setInterval(()=>{if(!document.hidden)f(()=>on);},ms);return()=>{on=false;clearInterval(t);};};
  const D={
   doc:path=>{const[col,id]=path.split('/');return{id,path,
    get:async()=>snap(id,(await post({action:'get',col,uid:id})).data),
    set:async d=>{lc=null;await post({action:'set',col,uid:id,data:d,sums:col==='kpi'?sums(d):undefined,adminPin:sess.adminPin});},
    delete:async()=>{lc=null;await post({action:'del',uid:id,adminPin:sess.adminPin});},
    onSnapshot:(next,err)=>poll(async ok=>{try{const r=await post({action:'get',col,uid:id});if(ok())next(snap(id,r.data));}catch(e){err&&err(e);}},60000)};},
-  collection:col=>({onSnapshot:(next,err)=>poll(async ok=>{try{const r=await list();if(ok())next({size:0,docs:col==='kpi'?r.kpi.map(d=>snap(d.uid,d)):Object.keys(r.ratings).map(u=>snap(u,r.ratings[u]))});}catch(e){err&&err(e);}},45000)})
+  collection:col=>({onSnapshot:(next,err)=>{const mkd=r=>({size:0,docs:col==='kpi'?r.kpi.map(d=>snap(d.uid,d)):Object.keys(r.ratings).map(u=>snap(u,r.ratings[u]))});let first=true;
+   try{const c=JSON.parse(sessionStorage.getItem('kpi_lc')||'null');if(c&&c.kpi&&c.ratings)setTimeout(()=>{if(first)next(mkd(c));},0);}catch(e){}
+   return poll(async ok=>{try{const r=await list();first=false;
+    try{sessionStorage.setItem('kpi_lc',JSON.stringify({kpi:r.kpi.map(d=>Object.assign({},d,{periods:Object.fromEntries(Object.entries(d.periods||{}).map(([k,p])=>[k,Object.assign({},p,{sig:''})]))})),ratings:r.ratings}));}catch(e){}
+    if(ok())next(mkd(r));}catch(e){err&&err(e);}},90000);}})
  };
  const A={upload:async(f,meta)=>{if(f.size>8*1048576)throw new Error('Tệp vượt 8 MB');const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f);});const j=await post({action:'upload',name:f.name,mime:f.type||'application/octet-stream',b64,meta:meta||null});return{id:j.id,url:'',sizeBytes:f.size,contentType:f.type};},delete:async()=>({deleted:true})};
  window.claude={use:async n=>{if(n==='db'||n==='user'||n==='assets'){await ensure();return n==='db'?D:n==='user'?U:A;}return null;}};
@@ -649,7 +653,7 @@ function tables(rows){
  const s2=[['Họ và tên','Kỳ','Trục','Nhiệm vụ','Sản phẩm','Tiến độ','SL kế hoạch','Hệ số quy đổi','SL quy đổi','A thực tế','A quy đổi','B thực tế','B quy đổi','C thực tế','C quy đổi','D thực tế','D quy đổi','Mức độ đáp ứng','Ghi chú','Số minh chứng','Tên tệp minh chứng']];
  const s3=[['Họ và tên','Kỳ','Mã','Nội dung tiêu chí','Đảm bảo','Không đảm bảo','Điểm tối đa','Điểm đạt','Ghi chú']];
  rows.forEach((x,i)=>{const p=x.d.periods[x.k],c=calc(p),rt=ratOf(x)||{},nm=p.info.name||x.d.name||'',au=rate(p,c,x.d.periods),dv=p.dx===''||p.dx==null?au.lv:+p.dx;
-  s1.push([i+1,nm,p.info.unit||'',p.info.partyRole||'',kp(x.k),c.A,...pad6(c.ax.map(a=>a.na?'N/A':r2(a.pts))),c.B,c.T,au.name,LV[dv],evN(p),p.sig?'Có':'Chưa',rt.level||'',rt.note||'',p.kind==='dv'?'Đảng viên không giữ chức vụ (02B)':'Cán bộ lãnh đạo, quản lý (03/02A)',fmtDT(p.updated),fmtDT(p.sent||p.updated)]);
+  s1.push([i+1,nm,p.info.unit||'',p.info.partyRole||'',kp(x.k),c.A,...pad6(c.ax.map(a=>a.na?'N/A':r2(a.pts))),c.B,c.T,au.name,LV[dv],evN(p),(p.sig||p.hasSig)?'Có':'Chưa',rt.level||'',rt.note||'',p.kind==='dv'?'Đảng viên không giữ chức vụ (02B)':'Cán bộ lãnh đạo, quản lý (03/02A)',fmtDT(p.updated),fmtDT(p.sent||p.updated)]);
   c.ax.forEach(a=>{const ts=(p.ax||{})[a.id]||[];ts.forEach((t,j)=>{const w=a.rows[j],ev=t.ev||[];s2.push([nm,kp(x.k),'Trục '+a.id,t.name||'',t.prod||'',t.td||'',w.p,w.c,r2(w.P),w.d,r2(w.Sa),w.qa,r2(w.Sb),w.ta,r2(w.Sc),w.la,r2(w.Sd),t.muc?MUC[+t.muc]:'',t.note||'',ev.length,ev.map(f=>f.name).join('; ')]);});
    if(a.has)s2.push([nm,kp(x.k),'Trục '+a.id,'TỔNG TRỤC – KPI '+pct(a.kpi)+' ⇒ '+fmt(a.pts)+'/'+fmt(a.eff)+' điểm','','','','',r2(a.P),'',r2(a.Sa),'',r2(a.Sb),'',r2(a.Sc),'',r2(a.Sd),'','','','']);});
   setKind(p.kind);IT.forEach(it=>{const v=av((p.a||{})[it[0]]);s3.push([nm,kp(x.k),it[0],it[2],v===1?'X':'',v===2?'X':'',it[1],v===1?it[1]:0,(p.an||{})[it[0]]||'']);});});
@@ -676,6 +680,8 @@ async function copySheet(rows){const t=tables(rows).s1.map(r=>r.map(v=>String(v)
 let AF={y:Y0,q:Q0},arm=null,OPEN={};
 function adRows(){const rows=[];KALL.forEach(d=>Object.keys(d.periods||{}).forEach(k=>{if((!AF.y||k.startsWith(AF.y+'Q'))&&(!AF.q||k.endsWith('Q'+AF.q))){if(isSent(d.periods[k]))rows.push({d,k});}}));rows.sort((a,b)=>(a.d.name||'').localeCompare(b.d.name||'','vi'));return rows;}
 document.addEventListener('click',()=>{const d=document.querySelector('.dd');if(d)d.hidden=true;});
+async function fillSig(x){const p=x.d.periods[x.k];if(!p||!p.hasSig||p.sig||!db)return;
+ try{toast('Đang lấy chữ ký…');const sn=await db.doc('kpi/'+x.d.uid).get();if(sn.exists){const full=(sn.data().periods||{});Object.keys(x.d.periods).forEach(k=>{if(full[k]&&full[k].sig&&!x.d.periods[k].sig)x.d.periods[k].sig=full[k].sig;});}}catch(e){}}
 function adDrafts(){const o=[];KALL.forEach(d=>Object.keys(d.periods||{}).forEach(k=>{if((!AF.y||k.startsWith(AF.y+'Q'))&&(!AF.q||k.endsWith('Q'+AF.q))&&!isSent(d.periods[k]))o.push({n:(d.periods[k].info||{}).name||d.name||'(chưa có tên)',k});}));return o;}
 function miniDetail(x){
  const p=x.d.periods[x.k],c=calc(p),tb=h('tbody');
@@ -775,12 +781,12 @@ function renderAd(){
   if(o.err){tb.append(h('tr',null,h('td',{class:'c',text:i+1}),h('td',{colspan:20,class:'hint',text:(x.d.name||x.d.uid)+' – '+kp(x.k)+': dữ liệu bản này bị lỗi ('+o.err+')'})));return;}
   const op=!!OPEN[id],p=o.p,c=o.c,au=o.au,rt=o.rt,dn=DUP[nk(p.info.name||x.d.name)+'|'+x.k]||1;
   const sel=h('select',{onclick:e=>e.stopPropagation(),onchange:async e=>{try{await setRating(x,e.target.value);toast('Đã lưu xếp loại cho '+(p.info.name||x.d.name));renderAd();}catch(er){toast('Không lưu được xếp loại',1);}}},h('option',{value:'',text:'Chưa xếp loại'}),LV.map(l=>h('option',{value:l,text:l.replace(' nhiệm vụ','')})));sel.value=rt?rt.level:'';
-  tb.append(h('tr',{class:'cl',style:dn>1?'background:#fff8e6':'',onclick:()=>{OPEN[id]=!op;renderAd();}},h('td',{class:'c',text:op?'▾':'▸'}),h('td',{class:'c',text:i+1}),h('td',null,p.info.name||x.d.name,dn>1?h('span',{class:'pill',style:'margin-left:6px;background:#fff3d6;color:#8a5a00',title:'Có '+dn+' bản cùng họ tên và cùng kỳ – giữ bản cập nhật mới nhất, xoá bản dư',text:'⚠ Trùng ×'+dn}):null),h('td',{text:p.info.unit||''}),h('td',{text:kp(x.k)}),h('td',{style:'white-space:nowrap'},h('b',{text:fmtDT(p.updated)}),h('div',{class:'hint',text:p.updated?ago(p.updated)+(p.updatedBy?' · '+p.updatedBy:''):'chưa có mốc thời gian'})),h('td',{class:'c',text:c.done?'✔':'…'}),h('td',{class:'n',text:fmt(c.A)}),...pad6td(c.ax.map(a=>h('td',{class:'n',text:a.na?'N/A':fmt(a.pts)}))),h('td',{class:'n',text:fmt(c.B)}),h('td',{class:'n',style:'font-weight:700',text:fmt(c.T)}),h('td',{text:au.name.replace(' nhiệm vụ','')+(p.sig?' ✍':'')}),h('td',{class:'c',text:o.n?'✔ '+o.n+' tệp':'Chưa có'}),h('td',null,sel),h('td',{style:'white-space:nowrap',onclick:e=>e.stopPropagation()},h('button',{class:'btn ghost sm',text:'Sửa',onclick:()=>adminEdit(x)}),' ',(window.KPI_PIN?h('button',{class:'btn ghost sm',title:'Đảng viên quên mã PIN',text:'Đặt lại PIN',onclick:()=>adminResetPin(x)}):null),' ',h('button',{class:'btn ghost sm',style:'color:var(--bad);border-color:var(--bad)',text:'Xoá',onclick:()=>adminDel(x)}))));
+  tb.append(h('tr',{class:'cl',style:dn>1?'background:#fff8e6':'',onclick:()=>{OPEN[id]=!op;renderAd();}},h('td',{class:'c',text:op?'▾':'▸'}),h('td',{class:'c',text:i+1}),h('td',null,p.info.name||x.d.name,dn>1?h('span',{class:'pill',style:'margin-left:6px;background:#fff3d6;color:#8a5a00',title:'Có '+dn+' bản cùng họ tên và cùng kỳ – giữ bản cập nhật mới nhất, xoá bản dư',text:'⚠ Trùng ×'+dn}):null),h('td',{text:p.info.unit||''}),h('td',{text:kp(x.k)}),h('td',{style:'white-space:nowrap'},h('b',{text:fmtDT(p.updated)}),h('div',{class:'hint',text:p.updated?ago(p.updated)+(p.updatedBy?' · '+p.updatedBy:''):'chưa có mốc thời gian'})),h('td',{class:'c',text:c.done?'✔':'…'}),h('td',{class:'n',text:fmt(c.A)}),...pad6td(c.ax.map(a=>h('td',{class:'n',text:a.na?'N/A':fmt(a.pts)}))),h('td',{class:'n',text:fmt(c.B)}),h('td',{class:'n',style:'font-weight:700',text:fmt(c.T)}),h('td',{text:au.name.replace(' nhiệm vụ','')+((p.sig||p.hasSig)?' ✍':'')}),h('td',{class:'c',text:o.n?'✔ '+o.n+' tệp':'Chưa có'}),h('td',null,sel),h('td',{style:'white-space:nowrap',onclick:e=>e.stopPropagation()},h('button',{class:'btn ghost sm',text:'Sửa',onclick:()=>adminEdit(x)}),' ',(window.KPI_PIN?h('button',{class:'btn ghost sm',title:'Đảng viên quên mã PIN',text:'Đặt lại PIN',onclick:()=>adminResetPin(x)}):null),' ',h('button',{class:'btn ghost sm',style:'color:var(--bad);border-color:var(--bad)',text:'Xoá',onclick:()=>adminDel(x)}))));
   if(op)tb.append(h('tr',null,h('td',{colspan:21,style:'background:var(--calc)'},miniDetail(x))));});
  if(!rows.length)tb.append(h('tr',null,h('td',{colspan:21,class:'c hint',text:ADERR?'Chưa tải được dữ liệu.':'Chưa có bản nào được đảng viên hoàn tất và gửi phù hợp với bộ lọc đã chọn.'})));
  root.append(h('div',{class:'card'},h('h2',{text:'Tổng hợp toàn đơn vị – danh sách đảng viên tự đánh giá'}),
   h('div',{class:'row',style:'margin-bottom:8px'},h('label',{class:'row'},'Năm ',ys),qs,sq,ss,so,h('button',{class:'btn ghost sm',text:'⟳ Làm mới',onclick:()=>{loadAdmin();toast('Đang tải lại dữ liệu…');}}),h('span',{class:'sp'}),h('div',{class:'menu'},mb,dd)),
-  ADERR?h('p',{class:'warnp',text:'⚠ Không tải được dữ liệu từ máy chủ: '+ADERR+'. Kiểm tra mã quản trị trong Code.gs, đã triển khai phiên bản mới chưa, rồi bấm Làm mới.'}):h('p',{class:'hint',text:ADT?'Dữ liệu cập nhật lúc '+new Date(ADT).toLocaleTimeString('vi-VN')+' (tự làm mới mỗi 45 giây).':'Đang tải dữ liệu…'}),
+  ADERR?h('p',{class:'warnp',text:'⚠ Không tải được dữ liệu từ máy chủ: '+ADERR+'. Kiểm tra mã quản trị trong Code.gs, đã triển khai phiên bản mới chưa, rồi bấm Làm mới.'}):h('p',{class:'hint',text:ADT?'Dữ liệu cập nhật lúc '+new Date(ADT).toLocaleTimeString('vi-VN')+' (tự làm mới mỗi 90 giây khi đang mở trang).':'Đang tải dữ liệu…'}),
   nDup?h('p',{class:'warnp',text:'⚠ Phát hiện '+nDup+' trường hợp cùng họ tên và cùng kỳ nhưng có nhiều bản (thường do nhập khác mã PIN). Chọn “Chỉ bản trùng” ở ô bộ lọc, đối chiếu cột Cập nhật gần nhất rồi bấm Xoá bản dư.'}):null,bad?h('p',{class:'warnp',text:'Có '+bad+' bản dữ liệu bị lỗi, đã bỏ qua khi thống kê.'}):null,(()=>{const dr=adDrafts();return h('p',{class:'hint',text:'Bảng này chỉ hiện các bản đảng viên đã bấm “Hoàn tất & gửi”. '+(dr.length?'Còn '+dr.length+' bản nháp chưa gửi (đảng viên đang làm dở, chưa tính vào bảng): '+dr.slice(0,12).map(x=>x.n+' – '+kp(x.k)).join('; ')+(dr.length>12?'…':'')+'.':'Hiện không có bản nháp nào.')});})(),stat,
   h('div',{class:'wrap adw'},h('table',{class:'adt',style:'min-width:1650px'},h('thead',null,h('tr',null,['','STT','Họ và tên','Đơn vị','Kỳ','Cập nhật gần nhất','Xong','A /30','T1','T2','T3','T4','T5','T6','B /70','Tổng','Tự xếp loại (✍ đã ký)','Minh chứng','Xếp loại duyệt (chọn để lưu)','Thao tác'].map(x=>h('th',{text:x})))),tb)),
   h('p',{class:'hint',text:'Bấm vào một dòng để xổ xuống bảng điểm cụ thể và minh chứng. Chọn mức ở cột cuối để duyệt xếp loại ngay. Mức xếp loại do cấp có thẩm quyền quyết định.'})));
@@ -798,7 +804,7 @@ function detail(x){
  m.append(h('div',{class:'box'},h('button',{class:'x close',text:'×',onclick:()=>m.remove()}),h('h2',{text:(p.info.name||x.d.name)+' – '+kl(x.k)}),
   h('div',{class:'row',style:'gap:20px'},h('span',null,'A: ',h('b',{text:fmt(c.A)+'/30'})),h('span',null,'B: ',h('b',{text:fmt(c.B)+'/70'})),h('span',null,'Tổng: ',h('b',{text:fmt(c.T)+'/100'})),h('span',null,'Tự xếp loại: ',h('b',{text:au.name}))),
   h('ul',null,au.why.map(w=>h('li',{text:w}))),
-  h('div',{class:'row'},h('button',{class:'btn ghost',text:'Xem trước, in Mẫu số 03 (kèm chữ ký)',onclick:()=>{m.remove();openPrint(p,c,x.d.periods,rt);}}),h('button',{class:'btn ghost',text:'Phụ lục bảng tính điểm',onclick:()=>{m.remove();openPhuLuc(p,c);}}),h('button',{class:'btn ghost',text:'Tải Word (Mẫu 03 + Phụ lục)',onclick:()=>exportWord('Mau-so-03-va-phu-luc-'+safeN(p.info.name||'kpi'),wParts(p,c,x.d.periods,rt),'Mẫu số 03 và Phụ lục')})),
+  h('div',{class:'row'},h('button',{class:'btn ghost',text:'Xem trước, in Mẫu số 03 (kèm chữ ký)',onclick:async()=>{await fillSig(x);m.remove();openPrint(p,c,x.d.periods,rt);}}),h('button',{class:'btn ghost',text:'Phụ lục bảng tính điểm',onclick:async()=>{await fillSig(x);m.remove();openPhuLuc(p,c);}}),h('button',{class:'btn ghost',text:'Tải Word (Mẫu 03 + Phụ lục)',onclick:()=>exportWord('Mau-so-03-va-phu-luc-'+safeN(p.info.name||'kpi'),wParts(p,c,x.d.periods,rt),'Mẫu số 03 và Phụ lục')})),
   h('h3',{text:'Xếp loại của quản trị'}),h('p',{class:'hint',text:'Chỉ xếp Hoàn thành xuất sắc khi từ 90 điểm, hoàn thành 100% nhiệm vụ đúng hạn, có ít nhất 30% nhiệm vụ vượt mức và đã khắc phục 100% hạn chế kỳ trước (Quy định 366, Điều 11). Không cộng dồn cơ học các quý; người đứng đầu không xếp cao hơn tập thể (HD 14).'}),
   h('div',{class:'row'},h('button',{class:'btn ghost sm',text:'Dùng mức hệ thống tính: '+au.name,onclick:()=>{lv.value=au.name;}})),
   h('label',{class:'f',style:'margin-top:8px'},'Mức xếp loại',lv),h('label',{class:'f',style:'margin-top:8px'},'Nhận xét',nt),h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',text:'Lưu xếp loại',onclick:ok}),del)));
@@ -811,13 +817,12 @@ $('#tf').onclick=()=>tab('bm');$('#tm').onclick=()=>tab('me');$('#ta').onclick=(
  try{U=await claude.use('user');}catch(e){}
  if(U){try{uid=await U.id();}catch(e){}try{who=await U.me();}catch(e){}try{isAdmin=!!(await U.canEdit())||!!(await U.isOwner());}catch(e){}}
  $('#who').textContent=who&&who.name?'Xin chào, '+who.name+(isAdmin?' · Quản trị':' · Đảng viên'):'';
+ if(isAdmin&&db){try{loadAdmin();}catch(e){}}
  if(db&&uid){
   try{const s=await db.doc('kpi/'+uid).get();if(s.exists)MY=Object.assign({periods:{}},s.data());}catch(e){}
   try{db.doc('ratings/'+uid).onSnapshot(s=>{RT=s.exists?s.data():{periods:{}};showRate();},()=>{});}catch(e){}
  }else{try{const l=JSON.parse(localStorage.getItem('kpi_local2')||'null');if(l&&l.periods)MY=l;}catch(e){}}
  pick(Y0,Q0);
- if(isAdmin&&db){
-  loadAdmin();}
 })();
 const BMF='bieu-mau/';
 const FORMS=[
